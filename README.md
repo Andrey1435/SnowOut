@@ -17,8 +17,27 @@ To stay warm and call for help, you must climb up to an old weather station on t
 
 * **Engine:** Cocos2d-x 3.17.2
 * **Language:** C++
-* **Build System:** Windows, Android
+* **Platform:** Windows (PC)
 
 ### Prerequisites
-* [Cocos2d-x 3.17.2]([https://www.cocos.com/en/cocos2d-x](https://www.cocos.com/en/cocos2dx-download))
-* CMake 3.6+ and a supported IDE (Visual Studio, Xcode, Android Studio)
+* [Cocos2d-x 3.17.2](https://www.cocos.com/en/cocos2dx-download)
+* Visual Studio 2026 with the **Desktop development with C++** workload (toolset `v145`)
+
+## Setup
+
+The engine is not stored in this repository (`cocos2d/` is listed in `.gitignore`), so everyone has to add it locally.
+
+1. Clone the repository.
+2. Copy Cocos2d-x 3.17.2 into the `cocos2d/` folder in the project root.
+3. In each of these engine files, replace every `<PlatformToolset>v143</PlatformToolset>` with `<PlatformToolset>v145</PlatformToolset>` (if your copy has a different version there, set it to `v145` too):
+   * `cocos2d/cocos/2d/libcocos2d.vcxproj`
+   * `cocos2d/cocos/editor-support/spine/proj.win32/libSpine.vcxproj`
+   * `cocos2d/external/recast/proj.win32/librecast.vcxproj`
+4. Open `proj.win32/SnowOut.sln`, select **Debug** / **Win32** and press **F5**.
+
+## Team Rules
+
+* Everyone uses the same engine version (3.17.2) and toolset (`v145`). Do not change the toolset without agreeing on it first.
+* Changes inside `cocos2d/` are not pushed to GitHub. Tell the team about them and document them here.
+* When you add a `.cpp` or `.h` file, register it in `proj.win32/SnowOut.vcxproj` and `proj.win32/SnowOut.vcxproj.filters` (Visual Studio does this when you add the file through the project).
+* Run `git pull` before you start working and before you push.
