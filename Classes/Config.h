@@ -1,0 +1,91 @@
+#ifndef CONFIG_H
+#define CONFIG_H
+
+enum PhysicsCategory : int
+{
+    CAT_PLAYER = 1,
+    CAT_GROUND = 2,
+    CAT_ICE = 4,
+    CAT_WALL = 8
+};
+
+namespace Config
+{
+    constexpr float DESIGN_W = 1920;
+    constexpr float DESIGN_H = 1080;
+    constexpr float GRAVITY = -2200;
+
+    constexpr float PLAYER_SCALE = 0.45;
+    constexpr float PLAYER_BODY_W = 60;
+    constexpr float PLAYER_BODY_H = 150;
+
+    constexpr float WALK_SPEED = 300;
+    constexpr float RUN_SPEED = 520;
+    constexpr float JUMP_SPEED = 950;
+    constexpr float GROUND_ACCEL = 6000;
+    constexpr float ICE_ACCEL = 500;
+    constexpr float ICE_DECEL = 250;
+
+    constexpr float CLIMB_SPEED = 220;
+    constexpr float CLIMB_TOP_PUSH_Y = 600;
+    constexpr float CLIMB_TOP_PUSH_X = 250;
+
+    constexpr float HEALTH_MAX = 100;
+    constexpr float SAFE_FALL_HEIGHT = 400;
+    constexpr float FALL_DAMAGE_PER_PX = 0.15;
+
+    constexpr float ENERGY_MAX = 100;
+    constexpr float ENERGY_DRAIN = 30;
+    constexpr float ENERGY_REGEN = 20;
+    constexpr float ENERGY_REGEN_DELAY = 0.6;
+    constexpr float ENERGY_MIN_TO_RUN = 15;
+
+    constexpr float INTERACT_DISTANCE = 160;
+    constexpr float RESPAWN_DELAY = 0.8;
+
+    constexpr float ICICLE_WARN_TIME = 0.7;
+    constexpr float ICICLE_GRAVITY = 2500;
+    constexpr float ICICLE_TRIGGER_HALF_W = 120;
+
+    constexpr float BRIDGE_COLLAPSE_DELAY = 0.4;
+    constexpr float BRIDGE_PLANK_INTERVAL = 0.08;
+
+    constexpr float CAMERA_LERP = 6;
+    constexpr float CAMERA_LOOK_AHEAD_X = 200;
+    constexpr float CAMERA_MOVE_THRESHOLD = 0.5;
+    constexpr float DEBUG_CAMERA_SPEED = 1500;
+
+    constexpr float BG_FADE_TIME = 0.8;
+    constexpr float BG_PARALLAX = 0.2;
+
+    constexpr int SNOW_PARTICLES = 200;
+    constexpr float SNOW_SPEED = 70;
+    constexpr float SNOW_SPEED_VAR = 30;
+    constexpr float SNOW_ANGLE_VAR = 15;
+    constexpr float SNOW_LIFE = 15;
+    constexpr float SNOW_LIFE_VAR = 3;
+    constexpr float SNOW_SIZE = 18;
+    constexpr float SNOW_SIZE_VAR = 8;
+    constexpr float SNOW_SPIN_VAR = 180;
+
+    constexpr float CAR_SPEED = 700;
+    constexpr float LANE_SWITCH_TIME = 0.25;
+    constexpr float LANE_GAP = 120;
+    constexpr float ICE_WALL_BREAK_CHANCE = 0.7;
+
+    constexpr float VICTORY_DELAY = 1.5;
+
+    constexpr float PLATFORM_TILE_W = 256;
+    constexpr float PLATFORM_TILE_H = 64;
+    constexpr float PLATFORM_SCALE = 0.5;
+    constexpr float ICE_WALL_SCALE = 0.6;
+    constexpr float ICICLE_SCALE = 0.6;
+    constexpr float PLANK_SCALE = 0.6;
+    constexpr float ITEM_SCALE = 0.5;
+    constexpr float CAMPFIRE_SCALE = 0.8;
+    constexpr float CAR_SCALE = 0.5;
+    constexpr float WHEEL_SCALE = 0.35;
+    constexpr float TREE_SCALE = 0.6;
+}
+
+#endif

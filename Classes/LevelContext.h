@@ -1,0 +1,60 @@
+#ifndef LEVEL_CONTEXT_H
+#define LEVEL_CONTEXT_H
+
+#include <vector>
+#include "cocos2d.h"
+
+USING_NS_CC;
+using namespace std;
+
+class Platform;
+class IceWall;
+class Pickup;
+class Campfire;
+class Icicle;
+class Spikes;
+class CollapsingBridge;
+class Hangar;
+class RoadSection;
+class WeatherStation;
+
+enum class PlatformType;
+enum class PickupType;
+
+class LevelContext
+{
+public:
+    Node* world = nullptr;
+
+    vector<Platform*> platforms;
+    vector<IceWall*> iceWalls;
+    vector<Pickup*> pickups;
+    vector<Campfire*> campfires;
+    vector<Icicle*> icicles;
+    vector<Spikes*> spikes;
+    vector<CollapsingBridge*> bridges;
+    vector<Rect> deathZones;
+    vector<Rect> zoneBounds = vector<Rect>(4);
+    Rect worldBounds;
+
+    Hangar* hangar = nullptr;
+    RoadSection* road = nullptr;
+    WeatherStation* station = nullptr;
+
+    Platform* addPlatform(Vec2 leftBottom, int tiles, PlatformType type);
+    IceWall* addBreakableWall(Vec2 bottomCenter);
+    IceWall* addClimbWall(Vec2 bottomCenter, int segments, int exitDir);
+    Pickup* addPickup(PickupType type, Vec2 position);
+    Campfire* addCampfire(Vec2 position);
+    Icicle* addIcicle(Vec2 top);
+    Spikes* addSpikes(Vec2 leftBottom, float width);
+    CollapsingBridge* addBridge(Vec2 leftTop, int planks);
+    void addDeathZone(Rect area);
+    Sprite* addDecor(const char* path, Vec2 position, float scale, int z = -10);
+    void addTunnel(Rect area);
+
+    void resetAll();
+    int zoneAt(Vec2 point);
+};
+
+#endif
