@@ -94,6 +94,12 @@ namespace Assets
     constexpr const char* UI_BUTTON_MENU = "res/UI/ui_button_menu.png";
     constexpr const char* UI_BUTTON_CONFIRM = "res/UI/ui_button_confirm.png";
     constexpr const char* UI_BUTTON_CANCEL = "res/UI/ui_button_cancel.png";
+    constexpr const char* UI_BUTTON_RESUME_SELECTED = "res/UI/ui_button_resume_selected.png";
+    constexpr const char* UI_BUTTON_RESTART_SELECTED = "res/UI/ui_button_restart_selected.png";
+    constexpr const char* UI_BUTTON_PAUSE_SELECTED = "res/UI/ui_button_pause_selected.png";
+    constexpr const char* UI_BUTTON_MENU_SELECTED = "res/UI/ui_button_menu_selected.png";
+    constexpr const char* UI_BUTTON_CONFIRM_SELECTED = "res/UI/ui_button_confirm_selected.png";
+    constexpr const char* UI_BUTTON_CANCEL_SELECTED = "res/UI/ui_button_cancel_selected.png";
 }
 
 #endif

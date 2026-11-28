@@ -30,7 +30,7 @@ private:
     cocos2d::ProgressTimer* addBar(cocos2d::Node* parent, float y, cocos2d::Node* icon,
                                    const cocos2d::Color3B& color);
     cocos2d::ui::Button* addButton(cocos2d::Node* parent, const char* path, const char* symbol,
-                                  cocos2d::Vec2 center, bool menu = false);
+                                  cocos2d::Vec2 center, const char* hoverPath = nullptr);
     cocos2d::ProgressTimer* _healthBar = nullptr;
     cocos2d::ProgressTimer* _energyBar = nullptr;
     cocos2d::Node* _energyRow = nullptr;

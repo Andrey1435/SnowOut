@@ -1,6 +1,5 @@
 #include "MainMenuScene.h"
 #include "Assets.h"
-#include "ButtonHover.h"
 #include "Config.h"
 #include "GameScene.h"
 #include "SaveSystem.h"
@@ -66,7 +65,6 @@ ui::Button* MainMenuScene::addButton(const string& text, float y)
     button->setTitleFontName(Assets::FONT);
     button->setTitleFontSize(48);
     button->setPosition(Vec2(Config::DESIGN_W / 2, y));
-    enableButtonHover(button);
     addChild(button);
     return button;
 }

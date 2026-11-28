@@ -101,8 +101,6 @@ namespace Config
     constexpr float HUD_MENU_BUTTON_H = 124;
     constexpr float HUD_MENU_FONT = 30;
     constexpr float HUD_MENU_ICON_SIZE = 128;
-    constexpr float BUTTON_OUTLINE_WIDTH = 4;
-    constexpr float BUTTON_CORNER_RATIO = 0.14f;
     constexpr int DRIVING_CHECKPOINT = 3;
 }
 

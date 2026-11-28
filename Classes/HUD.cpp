@@ -1,6 +1,5 @@
 #include "HUD.h"
 #include "Assets.h"
-#include "ButtonHover.h"
 #include "Config.h"
 #include "Strings.h"
 #include "ui/UIScale9Sprite.h"
@@ -31,9 +30,20 @@ Sprite* loadSprite(const char* path)
     return texture ? Sprite::createWithTexture(texture) : nullptr;
 }
 
+Sprite* loadBarIcon(const char* path)
+{
+    auto icon = loadSprite(path);
+    if (icon)
+    {
+        const auto& size = icon->getContentSize();
+        icon->setScale(Config::HUD_ICON_SIZE / std::max(size.width, size.height));
+    }
+    return icon;
+}
+
 Node* makeEnergyIcon(const Color3B& color)
 {
-    if (auto sprite = loadSprite(Assets::UI_ENERGY)) return sprite;
+    if (auto sprite = loadBarIcon(Assets::UI_ENERGY)) return sprite;
     auto bolt = DrawNode::create();
     const float s = Config::HUD_ICON_SIZE;
     bolt->drawTriangle(Vec2(-0.30f, -0.06f) * s, Vec2(0.12f, 0.45f) * s,
@@ -58,14 +68,14 @@ bool HUD::init()
     const float halfIcon = Config::HUD_ICON_SIZE / 2;
     const float top = Config::DESIGN_H - Config::HUD_MARGIN - halfIcon;
     const float spacing = Config::HUD_ICON_SIZE + Config::HUD_GAP;
-    _healthBar = addBar(this, top, loadSprite(Assets::UI_HEALTH), Color3B(225, 82, 78));
+    _healthBar = addBar(this, top, loadBarIcon(Assets::UI_HEALTH), Color3B(225, 82, 78));
     _energyRow = Node::create();
     addChild(_energyRow);
     const Color3B energyColor(87, 183, 221);
     _energyBar = addBar(_energyRow, top - spacing, makeEnergyIcon(energyColor), energyColor);
     _fuelRow = Node::create();
     addChild(_fuelRow);
-    addBar(_fuelRow, top - spacing, loadSprite(Assets::UI_FUEL), Color3B(233, 173, 64));
+    addBar(_fuelRow, top - spacing, loadBarIcon(Assets::UI_FUEL), Color3B(233, 173, 64));
     setInCar(false);
 
     _hint = makeLabel("", Config::HUD_HINT_FONT);
@@ -91,11 +101,14 @@ bool HUD::init()
     auto title = makeLabel(Str::PAUSE, Config::HUD_PAUSE_FONT);
     title->setPosition(center + headingOffset);
     _pauseOverlay->addChild(title);
-    addButton(_pauseOverlay, Assets::UI_BUTTON_PAUSE, Str::PAUSE_SYMBOL, center - buttonStep, true)
+    addButton(_pauseOverlay, Assets::UI_BUTTON_RESUME, Str::RESUME_SYMBOL,
+              center - buttonStep, Assets::UI_BUTTON_RESUME_SELECTED)
         ->addClickEventListener([this](Ref*) { if (onResume) onResume(); });
-    addButton(_pauseOverlay, Assets::UI_BUTTON_RESTART, Str::RESTART_SYMBOL, center, true)
+    addButton(_pauseOverlay, Assets::UI_BUTTON_RESTART, Str::RESTART_SYMBOL,
+              center, Assets::UI_BUTTON_RESTART_SELECTED)
         ->addClickEventListener([this](Ref*) { showConfirmation(Confirmation::Restart); });
-    addButton(_pauseOverlay, Assets::UI_BUTTON_MENU, Str::MENU_SYMBOL, center + buttonStep, true)
+    addButton(_pauseOverlay, Assets::UI_BUTTON_MENU, Str::MENU_SYMBOL,
+              center + buttonStep, Assets::UI_BUTTON_MENU_SELECTED)
         ->addClickEventListener([this](Ref*) { showConfirmation(Confirmation::MainMenu); });
 
     _confirmationOverlay = LayerColor::create(shade, Config::DESIGN_W, Config::DESIGN_H);
@@ -104,10 +117,10 @@ bool HUD::init()
     warning->setPosition(center + headingOffset);
     _confirmationOverlay->addChild(warning);
     addButton(_confirmationOverlay, Assets::UI_BUTTON_CONFIRM, Str::CONFIRM_SYMBOL,
-              center - buttonStep / 2, true)
+              center - buttonStep / 2, Assets::UI_BUTTON_CONFIRM_SELECTED)
         ->addClickEventListener([this](Ref*) { confirmAction(); });
     addButton(_confirmationOverlay, Assets::UI_BUTTON_CANCEL, Str::CANCEL_SYMBOL,
-              center + buttonStep / 2, true)
+              center + buttonStep / 2, Assets::UI_BUTTON_CANCEL_SELECTED)
         ->addClickEventListener([this](Ref*) { cancelConfirmation(); });
     setPausedView(false);
     return true;
@@ -160,15 +173,28 @@ ProgressTimer* HUD::addBar(Node* parent, float y, Node* icon, const Color3B& col
 }
 
 ui::Button* HUD::addButton(Node* parent, const char* path, const char* symbol,
-                           Vec2 center, bool menu)
+                           Vec2 center, const char* hoverPath)
 {
     auto button = ui::Button::create();
     button->ignoreContentAdaptWithSize(false);
-    const float iconSize = menu ? Config::HUD_MENU_ICON_SIZE : Config::HUD_ICON_SIZE;
+    const float iconSize = hoverPath ? Config::HUD_MENU_ICON_SIZE : Config::HUD_ICON_SIZE;
     if (loadTexture(path))
     {
         button->loadTextureNormal(path);
         button->getRendererNormal()->setStretchEnabled(true);
+        if (hoverPath && loadTexture(hoverPath))
+        {
+            auto mouse = EventListenerMouse::create();
+            mouse->onMouseMove = [button, path, hoverPath, hovering = false](EventMouse* event) mutable {
+                const Vec2 cursor(event->getCursorX(), event->getCursorY());
+                const bool inside = button->hitTest(cursor, Camera::getVisitingCamera(), nullptr);
+                if (inside == hovering) return;
+                hovering = inside;
+                button->loadTextureNormal(hovering ? hoverPath : path);
+                button->getRendererNormal()->setStretchEnabled(true);
+            };
+            button->getEventDispatcher()->addEventListenerWithSceneGraphPriority(mouse, button);
+        }
     }
     else
     {
@@ -178,7 +204,6 @@ ui::Button* HUD::addButton(Node* parent, const char* path, const char* symbol,
     }
     button->setContentSize(Size(iconSize, iconSize));
     button->setPosition(center);
-    if (menu) enableButtonHover(button);
     parent->addChild(button);
     return button;
 }

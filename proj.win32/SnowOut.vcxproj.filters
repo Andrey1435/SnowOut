@@ -60,9 +60,6 @@
     <ClCompile Include="..\Classes\HUD.cpp">
       <Filter>src</Filter>
     </ClCompile>
-    <ClCompile Include="..\Classes\ButtonHover.cpp">
-      <Filter>src</Filter>
-    </ClCompile>
     <ClCompile Include="..\Classes\SnowEffect.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -117,9 +114,6 @@
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\HUD.h">
-      <Filter>src</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\ButtonHover.h">
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\SnowEffect.h">
