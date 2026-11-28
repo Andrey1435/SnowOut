@@ -86,6 +86,20 @@ namespace Config
     constexpr float CAR_SCALE = 0.5;
     constexpr float WHEEL_SCALE = 0.35;
     constexpr float TREE_SCALE = 0.6;
+
+    constexpr float HUD_MARGIN = 32;
+    constexpr float HUD_GAP = 12;
+    constexpr float HUD_ICON_SIZE = 64;
+    constexpr float HUD_BAR_W = 300, HUD_BAR_H = 36;
+    constexpr float HUD_FILL_W = 292, HUD_FILL_H = 28;
+    constexpr float HUD_HINT_FONT = 36, HUD_PAUSE_FONT = 76;
+    constexpr float HUD_FADE_TIME = 0.18f;
+    constexpr float HUD_MESSAGE_TIME = 2.0f;
+    constexpr int HUD_Z = 100;
+    constexpr int DEFAULT_FRAME_RATE = 60;
+    constexpr float HUD_MENU_BUTTON_W = 252;
+    constexpr float HUD_MENU_BUTTON_H = 124;
+    constexpr float HUD_MENU_FONT = 30;
 }
 
 #endif

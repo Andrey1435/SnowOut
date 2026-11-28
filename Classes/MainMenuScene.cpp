@@ -24,9 +24,10 @@ bool MainMenuScene::init()
 
     _continueButton = addButton(Str::CONTINUE, 420);
     _continueButton->addClickEventListener([this](Ref*) { onContinue(); });
-    _continueButton->setEnabled(false);
-    _continueButton->setBright(false);
-    _continueButton->setTitleColor(Color3B::GRAY);
+    const bool canContinue = SaveSystem::hasSave();
+    _continueButton->setEnabled(canContinue);
+    _continueButton->setBright(canContinue);
+    if (!canContinue) _continueButton->setTitleColor(Color3B::GRAY);
 
     auto exitButton = addButton(Str::EXIT, 300);
     exitButton->addClickEventListener([this](Ref*) { onExitGame(); });

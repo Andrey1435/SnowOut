@@ -14,6 +14,7 @@ class DebugTools : public Node
 public:
     static DebugTools* create(Scene* scene, CameraController* camera, Rect worldBounds);
     virtual void update(float dt) override;
+    void pause() override;
 
 private:
     bool init(Scene* scene, CameraController* camera, Rect worldBounds);

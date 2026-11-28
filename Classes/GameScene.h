@@ -9,6 +9,7 @@ USING_NS_CC;
 class Background;
 class CameraController;
 class DebugTools;
+class HUD;
 class LevelContext;
 class SnowEffect;
 
@@ -23,12 +24,15 @@ public:
 private:
     void onKeyPressed(EventKeyboard::KeyCode keyCode, Event* event);
     void updateView(bool instant);
+    void setPaused(bool paused);
 
     Node* _world = nullptr;
     LevelContext* _level = nullptr;
     CameraController* _camera = nullptr;
     Background* _background = nullptr;
     SnowEffect* _snow = nullptr;
+    HUD* _hud = nullptr;
+    bool _paused = false;
     int _activeCheckpoint = 0;
     int _currentZone = 0;
 

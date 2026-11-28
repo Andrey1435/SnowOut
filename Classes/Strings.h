@@ -26,6 +26,18 @@ namespace Str
     constexpr const char* FOUND_FUEL = "Знайдено: каністра пального";
 
     constexpr const char* PROGRESS_SAVED = "Прогрес збережено";
+    constexpr const char* HINT_PAUSE = u8"Esc — пауза";
+    constexpr const char* PAUSE_SYMBOL = "II";
+    constexpr const char* RESUME_SYMBOL = u8"▶";
+    constexpr const char* RESTART_SYMBOL = u8"↻";
+    constexpr const char* RESTART = u8"Рестарт";
+    constexpr const char* MAIN_MENU = u8"Головне меню";
+    constexpr const char* CONFIRM = u8"Підтвердити";
+    constexpr const char* CANCEL = u8"Скасувати";
+    constexpr const char* LOST_PROGRESS = u8"Увесь прогрес після останньої точки збереження буде втрачено.";
+    constexpr const char* MENU_SYMBOL = u8"⌂";
+    constexpr const char* CONFIRM_SYMBOL = u8"✓";
+    constexpr const char* CANCEL_SYMBOL = u8"×";
 }
 
 #endif

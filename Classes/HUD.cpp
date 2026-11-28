@@ -1,0 +1,250 @@
+#include "HUD.h"
+#include "Assets.h"
+#include "Config.h"
+#include "Strings.h"
+#include <set>
+
+USING_NS_CC;
+
+namespace
+{
+void logMissing(const char* path)
+{
+    static std::set<std::string> logged;
+    if (logged.insert(path).second)
+        CCLOG("HUD: missing or unreadable asset %s", path);
+}
+
+Sprite* loadSprite(const char* path)
+{
+    if (FileUtils::getInstance()->isFileExist(path))
+        if (auto sprite = Sprite::create(path)) return sprite;
+    logMissing(path);
+    return nullptr;
+}
+
+Label* makeLabel(const std::string& text, float size)
+{
+    if (FileUtils::getInstance()->isFileExist(Assets::FONT))
+        if (auto label = Label::createWithTTF(text, Assets::FONT, size)) return label;
+    logMissing(Assets::FONT);
+    return Label::createWithSystemFont(text, "Arial", size);
+}
+}
+
+bool HUD::init()
+{
+    if (!Layer::init()) return false;
+    const float halfIcon = Config::HUD_ICON_SIZE / 2;
+    const float top = Config::DESIGN_H - Config::HUD_MARGIN - halfIcon;
+    const float spacing = Config::HUD_ICON_SIZE + Config::HUD_GAP;
+    _healthBar = addBar(top, Assets::UI_HEALTH, nullptr, Color3B(225, 82, 78));
+    _energyBar = addBar(top - spacing, Assets::UI_ENERGY, Assets::UI_FUEL, Color3B(87, 183, 221));
+    setHealth(1);
+    setEnergy(1);
+
+    _hint = makeLabel("", Config::HUD_HINT_FONT);
+    _hint->setPosition(Config::DESIGN_W / 2, Config::HUD_MARGIN + halfIcon);
+    _hint->enableOutline(Color4B::BLACK, 2);
+    _hint->setOpacity(0);
+    addChild(_hint);
+
+    _gameControls = Node::create();
+    addChild(_gameControls);
+    const Vec2 corner(Config::HUD_MARGIN + halfIcon, top);
+    addButton(_gameControls, Assets::UI_BUTTON_PAUSE, Str::PAUSE_SYMBOL, corner)
+        ->addClickEventListener([this](Ref*) { if (onPause) onPause(); });
+    addButton(_gameControls, Assets::UI_BUTTON_RESTART, Str::RESTART_SYMBOL, corner - Vec2(0, spacing))
+        ->addClickEventListener([this](Ref*) { showConfirmation(Confirmation::Restart); });
+
+    const Vec2 center(Config::DESIGN_W / 2, Config::DESIGN_H / 2);
+    const Vec2 buttonStep(Config::HUD_MENU_BUTTON_W + Config::HUD_GAP, 0);
+    const Vec2 headingOffset(0, Config::HUD_MENU_BUTTON_H);
+    const Color4B shade(0, 0, 0, 155);
+    _pauseOverlay = LayerColor::create(shade, Config::DESIGN_W, Config::DESIGN_H);
+    addChild(_pauseOverlay, 1);
+    auto title = makeLabel(Str::PAUSE, Config::HUD_PAUSE_FONT);
+    title->setPosition(center + headingOffset);
+    _pauseOverlay->addChild(title);
+    addButton(_pauseOverlay, Assets::UI_BUTTON_PAUSE, Str::PAUSE_SYMBOL, center - buttonStep, Str::PAUSE)
+        ->addClickEventListener([this](Ref*) { if (onResume) onResume(); });
+    addButton(_pauseOverlay, Assets::UI_BUTTON_RESTART, Str::RESTART_SYMBOL, center, Str::RESTART)
+        ->addClickEventListener([this](Ref*) { showConfirmation(Confirmation::Restart); });
+    addButton(_pauseOverlay, Assets::UI_BUTTON_MENU, Str::MENU_SYMBOL, center + buttonStep, Str::MAIN_MENU)
+        ->addClickEventListener([this](Ref*) { showConfirmation(Confirmation::MainMenu); });
+
+    _confirmationOverlay = LayerColor::create(shade, Config::DESIGN_W, Config::DESIGN_H);
+    addChild(_confirmationOverlay, 2);
+    auto warning = makeLabel(Str::LOST_PROGRESS, Config::HUD_HINT_FONT);
+    warning->setPosition(center + headingOffset);
+    _confirmationOverlay->addChild(warning);
+    addButton(_confirmationOverlay, Assets::UI_BUTTON_CONFIRM, Str::CONFIRM_SYMBOL,
+              center - buttonStep / 2, Str::CONFIRM)
+        ->addClickEventListener([this](Ref*) { confirmAction(); });
+    addButton(_confirmationOverlay, Assets::UI_BUTTON_CANCEL, Str::CANCEL_SYMBOL,
+              center + buttonStep / 2, Str::CANCEL)
+        ->addClickEventListener([this](Ref*) { cancelConfirmation(); });
+    setPausedView(false);
+    return true;
+}
+
+ProgressTimer* HUD::addBar(float y, const char* iconPath, const char* alternate, const Color3B& color)
+{
+    const float iconLeft = Config::HUD_MARGIN + Config::HUD_ICON_SIZE + Config::HUD_GAP;
+    const float left = iconLeft + Config::HUD_ICON_SIZE + Config::HUD_GAP;
+    const Vec2 iconCenter(iconLeft + Config::HUD_ICON_SIZE / 2, y);
+    const Vec2 center(left + Config::HUD_BAR_W / 2, y);
+    auto icon = loadSprite(iconPath);
+    if (!icon && alternate) icon = loadSprite(alternate);
+    if (icon)
+    {
+        icon->setPosition(iconCenter);
+        addChild(icon);
+    }
+    else
+    {
+        auto marker = DrawNode::create();
+        marker->drawDot(iconCenter, Config::HUD_ICON_SIZE / 2, Color4F(color));
+        addChild(marker);
+    }
+
+    if (auto bg = loadSprite(Assets::UI_BAR_BG))
+    {
+        bg->setPosition(center);
+        addChild(bg);
+    }
+    else
+    {
+        auto bgLayer = LayerColor::create(Color4B(35, 39, 45, 255), Config::HUD_BAR_W, Config::HUD_BAR_H);
+        bgLayer->setPosition(left, y - Config::HUD_BAR_H / 2);
+        addChild(bgLayer);
+    }
+    auto fill = loadSprite(Assets::UI_BAR_FILL);
+    if (!fill)
+    {
+        fill = Sprite::create();
+        fill->setTextureRect(Rect(0, 0, Config::HUD_FILL_W, Config::HUD_FILL_H));
+    }
+    fill->setColor(color);
+    auto bar = ProgressTimer::create(fill);
+    bar->setType(ProgressTimer::Type::BAR);
+    bar->setMidpoint(Vec2(0, 0.5f));
+    bar->setBarChangeRate(Vec2(1, 0));
+    bar->setPosition(center);
+    addChild(bar);
+    return bar;
+}
+
+ui::Button* HUD::addButton(Node* parent, const char* path, const char* symbol,
+                           Vec2 center, const char* title)
+{
+    auto button = ui::Button::create();
+    button->ignoreContentAdaptWithSize(false);
+    const float iconSize = Config::HUD_ICON_SIZE;
+    const Size bounds = title ? Size(Config::HUD_MENU_BUTTON_W, Config::HUD_MENU_BUTTON_H)
+                              : Size(iconSize, iconSize);
+    button->setContentSize(bounds);
+    const Vec2 middle(bounds.width / 2, bounds.height / 2);
+    if (auto icon = loadSprite(path))
+    {
+        icon->setPosition(middle);
+        button->addChild(icon);
+    }
+    else
+    {
+        auto background = LayerColor::create(Color4B(35, 39, 45, 245), iconSize, iconSize);
+        background->setPosition(middle - Vec2(iconSize / 2, iconSize / 2));
+        button->addChild(background);
+        auto label = makeLabel(symbol, Config::HUD_HINT_FONT);
+        label->setPosition(middle);
+        button->addChild(label);
+    }
+    if (title)
+    {
+        auto label = makeLabel(title, Config::HUD_MENU_FONT);
+        label->setPosition(middle.x, middle.y - iconSize / 2 - Config::HUD_GAP);
+        button->addChild(label);
+    }
+    button->setPosition(center);
+    parent->addChild(button);
+    return button;
+}
+
+void HUD::setHealth(float ratio)
+{
+    _healthBar->setPercentage(clampf(ratio, 0, 1) * 100);
+}
+
+void HUD::setEnergy(float ratio)
+{
+    _energyBar->setPercentage(clampf(ratio, 0, 1) * 100);
+}
+
+void HUD::updateView(Vec2 viewOrigin)
+{
+    setPosition(viewOrigin);
+}
+
+void HUD::setPausedView(bool paused)
+{
+    const bool confirming = _confirmation != Confirmation::None;
+    _gameControls->setVisible(!paused && !confirming);
+    _pauseOverlay->setVisible(paused && !confirming);
+    _confirmationOverlay->setVisible(confirming);
+    if (paused) _hint->pause();
+    else _hint->resume();
+}
+
+void HUD::showConfirmation(Confirmation action)
+{
+    if (_confirmation != Confirmation::None) return;
+    _restorePause = _pauseOverlay->isVisible();
+    _confirmation = action;
+    if (onPause) onPause();
+    setPausedView(true);
+}
+
+bool HUD::cancelConfirmation()
+{
+    if (_confirmation == Confirmation::None) return false;
+    _confirmation = Confirmation::None;
+    if (!_restorePause && onResume) onResume();
+    setPausedView(_restorePause);
+    return true;
+}
+
+void HUD::confirmAction()
+{
+    const auto action = _confirmation;
+    _confirmation = Confirmation::None;
+    if (action == Confirmation::Restart && onRestart) onRestart();
+    if (action == Confirmation::MainMenu && onMainMenu) onMainMenu();
+}
+
+void HUD::setPrompt(const std::string& text)
+{
+    if (_prompt == text) return;
+    _prompt = text;
+    if (_showingMessage) return;
+    _hint->stopAllActions();
+    if (!text.empty()) _hint->setString(text);
+    _hint->runAction(FadeTo::create(Config::HUD_FADE_TIME, text.empty() ? 0 : 255));
+}
+
+void HUD::showMessage(const std::string& text, float seconds)
+{
+    if (text.empty()) return;
+    _showingMessage = true;
+    _hint->stopAllActions();
+    _hint->setString(text);
+    _hint->setOpacity(0);
+    _hint->runAction(Sequence::create(
+        FadeIn::create(Config::HUD_FADE_TIME),
+        DelayTime::create(std::max(0.0f, seconds)),
+        FadeOut::create(Config::HUD_FADE_TIME),
+        CallFunc::create([this]() {
+            _showingMessage = false;
+            _hint->setString(_prompt);
+            if (!_prompt.empty()) _hint->runAction(FadeIn::create(Config::HUD_FADE_TIME));
+        }), nullptr));
+}
