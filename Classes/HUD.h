@@ -13,6 +13,7 @@ public:
     bool init() override;
     void setHealth(float ratio);
     void setEnergy(float ratio);
+    void setInCar(bool inCar);
     void setPausedView(bool paused);
     bool cancelConfirmation();
     void setPrompt(const std::string& text);
@@ -26,12 +27,14 @@ private:
 
     void showConfirmation(Confirmation action);
     void confirmAction();
-    cocos2d::ProgressTimer* addBar(float y, const char* iconPath, const char* alternate,
+    cocos2d::ProgressTimer* addBar(cocos2d::Node* parent, float y, cocos2d::Node* icon,
                                    const cocos2d::Color3B& color);
     cocos2d::ui::Button* addButton(cocos2d::Node* parent, const char* path, const char* symbol,
-                                  cocos2d::Vec2 center, const char* title = nullptr);
+                                  cocos2d::Vec2 center, bool menu = false);
     cocos2d::ProgressTimer* _healthBar = nullptr;
     cocos2d::ProgressTimer* _energyBar = nullptr;
+    cocos2d::Node* _energyRow = nullptr;
+    cocos2d::Node* _fuelRow = nullptr;
     cocos2d::Node* _gameControls = nullptr;
     cocos2d::LayerColor* _pauseOverlay = nullptr;
     cocos2d::LayerColor* _confirmationOverlay = nullptr;

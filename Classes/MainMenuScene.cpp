@@ -1,5 +1,6 @@
 #include "MainMenuScene.h"
 #include "Assets.h"
+#include "ButtonHover.h"
 #include "Config.h"
 #include "GameScene.h"
 #include "SaveSystem.h"
@@ -19,15 +20,15 @@ bool MainMenuScene::init()
     addBackground();
     addTitle();
 
-    auto newGameButton = addButton(Str::NEW_GAME, 540);
-    newGameButton->addClickEventListener([this](Ref*) { onNewGame(); });
-
-    _continueButton = addButton(Str::CONTINUE, 420);
+    _continueButton = addButton(Str::CONTINUE, 540);
     _continueButton->addClickEventListener([this](Ref*) { onContinue(); });
     const bool canContinue = SaveSystem::hasSave();
     _continueButton->setEnabled(canContinue);
     _continueButton->setBright(canContinue);
     if (!canContinue) _continueButton->setTitleColor(Color3B::GRAY);
+
+    auto newGameButton = addButton(Str::NEW_GAME, 420);
+    newGameButton->addClickEventListener([this](Ref*) { onNewGame(); });
 
     auto exitButton = addButton(Str::EXIT, 300);
     exitButton->addClickEventListener([this](Ref*) { onExitGame(); });
@@ -65,6 +66,7 @@ ui::Button* MainMenuScene::addButton(const string& text, float y)
     button->setTitleFontName(Assets::FONT);
     button->setTitleFontSize(48);
     button->setPosition(Vec2(Config::DESIGN_W / 2, y));
+    enableButtonHover(button);
     addChild(button);
     return button;
 }

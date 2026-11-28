@@ -63,6 +63,7 @@ bool GameScene::init(const SaveData& save)
     addChild(_snow, 50);
 
     _hud = HUD::create();
+    _hud->setInCar(_activeCheckpoint == Config::DRIVING_CHECKPOINT);
     addChild(_hud, Config::HUD_Z);
     _hud->onPause = [this]() { setPaused(true); };
     _hud->onResume = [this]() { setPaused(false); };
