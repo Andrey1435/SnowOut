@@ -126,6 +126,9 @@ DerivedData/
 *.pdf
 *.doc
 *.docx
+# --- Course Lectures  ---
+!Lectures/
+!Lectures/**
 
 # --- OS Specific ---
 .DS_Store
