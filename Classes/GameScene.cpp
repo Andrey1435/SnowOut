@@ -95,7 +95,7 @@ bool GameScene::init(const SaveData& save)
     _input->attach(this);
 
 #if COCOS2D_DEBUG > 0
-    _debug = DebugTools::create(this, _camera, _level->worldBounds, _input);
+    _debug = DebugTools::create(this, _camera, _level->worldBounds, _input, _player);
     addChild(_debug);
 #endif
 

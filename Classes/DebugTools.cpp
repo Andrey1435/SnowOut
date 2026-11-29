@@ -2,13 +2,14 @@
 #include "CameraController.h"
 #include "Config.h"
 #include "InputController.h"
+#include "Player.h"
 
 USING_NS_CC;
 
-DebugTools* DebugTools::create(Scene* scene, CameraController* camera, Rect worldBounds, const InputController* input)
+DebugTools* DebugTools::create(Scene* scene, CameraController* camera, Rect worldBounds, const InputController* input, Player* player)
 {
     auto tools = new DebugTools();
-    if (tools->init(scene, camera, worldBounds, input))
+    if (tools->init(scene, camera, worldBounds, input, player))
     {
         tools->autorelease();
         return tools;
@@ -17,7 +18,7 @@ DebugTools* DebugTools::create(Scene* scene, CameraController* camera, Rect worl
     return nullptr;
 }
 
-bool DebugTools::init(Scene* scene, CameraController* camera, Rect worldBounds, const InputController* input)
+bool DebugTools::init(Scene* scene, CameraController* camera, Rect worldBounds, const InputController* input, Player* player)
 {
     if (!Node::init()) return false;
 
@@ -25,6 +26,7 @@ bool DebugTools::init(Scene* scene, CameraController* camera, Rect worldBounds, 
     _camera = camera;
     _worldBounds = worldBounds;
     _input = input;
+    _player = player;
 
     _freeTarget = Node::create();
     addChild(_freeTarget);
@@ -36,6 +38,7 @@ void DebugTools::update(float dt)
 {
     if (_input->wasPressed(Key::Debug1)) togglePhysicsDraw();
     if (_input->wasPressed(Key::Debug2)) toggleFreeCamera();
+    if (_player && _input->wasPressed(Key::Debug3)) _player->setGear(true, true);
     if (!_freeCamera) return;
 
     Vec2 direction;

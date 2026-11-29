@@ -60,10 +60,21 @@ void Player::updateMovement(float dt, const InputController& input, PhysicsWorld
 
     auto body = getPhysicsBody();
     auto velocity = body->getVelocity();
-    velocity.x = direction * (_running ? Config::RUN_SPEED : Config::WALK_SPEED);
+    const int support = std::abs(velocity.y) <= Config::GROUNDED_VERTICAL_SPEED
+        ? groundCategory(world) : 0;
+    const float targetSpeed = direction * (_running ? Config::RUN_SPEED : Config::WALK_SPEED);
+    if (support == CAT_ICE && !_hasCrampons)
+    {
+        const float step = (direction == 0 ? Config::ICE_DECEL : Config::ICE_ACCEL) * dt;
+        velocity.x += clampf(targetSpeed - velocity.x, -step, step);
+    }
+    else
+    {
+        velocity.x = targetSpeed;
+    }
     const Movement groundMovement = direction == 0 ? Movement::Idle
         : (_running ? Movement::Run : Movement::Walk);
-    const auto movement = updateVerticalMovement(dt, input.wasPressed(Key::Up), world,
+    const auto movement = updateVerticalMovement(dt, input.wasPressed(Key::Up), support != 0,
                                                  velocity, groundMovement);
     body->setVelocity(velocity);
 
@@ -71,29 +82,35 @@ void Player::updateMovement(float dt, const InputController& input, PhysicsWorld
     setMovementAnimation(movement);
 }
 
-bool Player::hasGroundSupport(PhysicsWorld& world) const
+int Player::groundCategory(PhysicsWorld& world) const
 {
     const auto feet = getPosition();
     const auto halfWidth = Config::PLAYER_BODY_W / 2;
+    int support = 0;
     for (const float offset : {-halfWidth, halfWidth})
     {
-        bool supported = false;
-        world.rayCast([&supported](PhysicsWorld&, const PhysicsRayCastInfo& hit, void*) {
-            const int category = hit.shape->getCategoryBitmask();
-            supported = hit.normal.y > 0.0f && (category & (CAT_GROUND | CAT_ICE | CAT_WALL));
-            return !supported;
+        float closest = 1.0f;
+        int category = 0;
+        world.rayCast([&](PhysicsWorld&, const PhysicsRayCastInfo& hit, void*) {
+            const int surface = hit.shape->getCategoryBitmask() & (CAT_GROUND | CAT_ICE | CAT_WALL);
+            if (hit.normal.y > 0.0f && surface && hit.fraction <= closest)
+            {
+                closest = hit.fraction;
+                category = surface;
+            }
+            return true;
         }, feet + Vec2(offset, Config::GROUND_PROBE_START),
            feet + Vec2(offset, -Config::GROUND_PROBE_DEPTH), nullptr);
-        if (supported) return true;
+        support |= category;
     }
-    return false;
+    return support;
 }
 
-Player::Movement Player::updateVerticalMovement(float dt, bool jumpPressed, PhysicsWorld& world,
+Player::Movement Player::updateVerticalMovement(float dt, bool jumpPressed, bool hasSupport,
                                                 Vec2& velocity, Movement groundMovement)
 {
     const bool wasGrounded = _grounded;
-    _grounded = std::abs(velocity.y) <= Config::GROUNDED_VERTICAL_SPEED && hasGroundSupport(world);
+    _grounded = hasSupport;
     _poseTime = std::max(0.0f, _poseTime - dt);
 
     if (_grounded)
@@ -125,17 +142,35 @@ float Player::energyRatio() const
     return _energy / Config::ENERGY_MAX;
 }
 
-void Player::setMovementAnimation(Movement movement)
+void Player::setGear(bool axe, bool crampons)
 {
-    if (_movement == movement) return;
+    if (_hasAxe == axe && _hasCrampons == crampons) return;
+    _hasAxe = axe;
+    _hasCrampons = crampons;
+    setMovementAnimation(_movement, true);
+}
+
+const char* Player::gearSet() const
+{
+    if (_hasAxe) return _hasCrampons ? Assets::PLAYER_SET_FULL : Assets::PLAYER_SET_AXE;
+    return _hasCrampons ? Assets::PLAYER_SET_CRAMPONS : Assets::PLAYER_SET_BASE;
+}
+
+void Player::setMovementAnimation(Movement movement, bool refresh)
+{
+    if (!refresh && _movement == movement) return;
     _movement = movement;
     if (!_sprite) return;
     _sprite->stopAllActions();
+    const char* set = gearSet();
 
     if (movement == Movement::Walk || movement == Movement::Run)
     {
         const char* name = movement == Movement::Run ? "run" : "walk";
-        if (auto animation = PlayerAnimations::get(Assets::PLAYER_SET_BASE, name))
+        auto animation = PlayerAnimations::get(set, name);
+        if (!animation && (_hasAxe || _hasCrampons))
+            animation = PlayerAnimations::get(Assets::PLAYER_SET_BASE, name);
+        if (animation)
         {
             _sprite->runAction(RepeatForever::create(Animate::create(animation)));
             return;
@@ -152,7 +187,9 @@ void Player::setMovementAnimation(Movement movement)
     default: break;
     }
 
-    auto frame = PlayerAnimations::frame(Assets::PLAYER_SET_BASE, pose);
+    auto frame = PlayerAnimations::frame(set, pose);
+    if (!frame && (_hasAxe || _hasCrampons))
+        frame = PlayerAnimations::frame(Assets::PLAYER_SET_BASE, pose);
     if (!frame && movement != Movement::Idle)
         frame = PlayerAnimations::frame(Assets::PLAYER_SET_BASE, "idle");
     if (frame) _sprite->setSpriteFrame(frame);

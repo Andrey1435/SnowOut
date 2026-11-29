@@ -7,15 +7,16 @@ USING_NS_CC;
 
 class CameraController;
 class InputController;
+class Player;
 
 class DebugTools : public Node
 {
 public:
-    static DebugTools* create(Scene* scene, CameraController* camera, Rect worldBounds, const InputController* input);
+    static DebugTools* create(Scene* scene, CameraController* camera, Rect worldBounds, const InputController* input, Player* player);
     virtual void update(float dt) override;
 
 private:
-    bool init(Scene* scene, CameraController* camera, Rect worldBounds, const InputController* input);
+    bool init(Scene* scene, CameraController* camera, Rect worldBounds, const InputController* input, Player* player);
     void togglePhysicsDraw();
     void toggleFreeCamera();
 
@@ -25,6 +26,7 @@ private:
     Node* _freeTarget = nullptr;
     Node* _previousTarget = nullptr;
     const InputController* _input = nullptr;
+    Player* _player = nullptr;
     bool _physicsDraw = false;
     bool _freeCamera = false;
 };
