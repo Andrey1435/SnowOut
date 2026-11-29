@@ -141,4 +141,6 @@ DerivedData/
 ehthumbs.db
 ehthumbs_vista.db
 [Dd]esktop.ini
-$RECYCLE.BIN/AGENTS.md
+
+# --- Agent Settings  ---
+AGENTS.md
