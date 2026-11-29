@@ -16,6 +16,7 @@ namespace Config
     constexpr float GRAVITY = -2200;
 
     constexpr float PLAYER_SCALE = 0.45;
+    constexpr float PLAYER_SPRITE_BOTTOM_PADDING = 22.0f;
     constexpr float PLAYER_BODY_W = 60;
     constexpr float PLAYER_BODY_H = 150;
     constexpr float PLAYER_START_X = 200;
@@ -87,6 +88,8 @@ namespace Config
     constexpr float PLATFORM_TILE_W = 256;
     constexpr float PLATFORM_TILE_H = 64;
     constexpr float PLATFORM_SCALE = 0.5;
+    constexpr float ROCK_SPRITE_TOP_PADDING = 13.0f;
+    constexpr float ICE_SPRITE_TOP_PADDING = 22.0f;
     constexpr float ICE_WALL_SCALE = 0.6;
     constexpr float ICICLE_SCALE = 0.6;
     constexpr float PLANK_SCALE = 0.6;

@@ -24,6 +24,7 @@ bool Player::init()
         _sprite = Sprite::createWithSpriteFrame(frame);
         _sprite->setAnchorPoint(Vec2::ANCHOR_MIDDLE_BOTTOM);
         _sprite->setScale(Config::PLAYER_SCALE);
+        _sprite->setPositionY(-Config::PLAYER_SPRITE_BOTTOM_PADDING * Config::PLAYER_SCALE);
         addChild(_sprite);
     }
     else
