@@ -35,14 +35,16 @@ bool Platform::init(Vec2 leftBottom, int tiles, PlatformType type)
 
 void Platform::addSprites()
 {
-    const char* path = _type == PlatformType::Ice ? Assets::PLATFORM_ICE : Assets::PLATFORM_ROCK;
+    const bool isIce = _type == PlatformType::Ice;
+    const char* path = isIce ? Assets::PLATFORM_ICE : Assets::PLATFORM_ROCK;
+    const float topPadding = isIce ? Config::ICE_SPRITE_TOP_PADDING : Config::ROCK_SPRITE_TOP_PADDING;
 
     for (int i = 0; i < _tiles; i++)
     {
         auto sprite = Sprite::create(path);
         sprite->setScale(Config::PLATFORM_SCALE);
         sprite->setAnchorPoint(Vec2::ANCHOR_BOTTOM_LEFT);
-        sprite->setPosition(Config::PLATFORM_TILE_W * i, 0);
+        sprite->setPosition(Config::PLATFORM_TILE_W * i, topPadding * Config::PLATFORM_SCALE);
         addChild(sprite);
     }
 }
