@@ -7,6 +7,8 @@
 #include "HUD.h"
 #include "InputController.h"
 #include "MainMenuScene.h"
+#include "Player.h"
+#include "PlayerAnimations.h"
 #include "SnowEffect.h"
 #include "Strings.h"
 
@@ -57,6 +59,17 @@ bool GameScene::init(const SaveData& save)
     getDefaultCamera()->setPosition(start + Vec2(Config::DESIGN_W / 2, Config::DESIGN_H / 2));
     _camera = new CameraController(getDefaultCamera());
     _camera->setBounds(_level->worldBounds);
+
+    if (_activeCheckpoint == 0)
+    {
+        PlayerAnimations::preload();
+        auto player = Player::create();
+        if (!player) return false;
+        player->setPosition(start + Vec2(Config::PLAYER_START_X, Config::PLAYER_START_Y));
+        _world->addChild(player);
+        _camera->setTarget(player);
+        _camera->snapTo();
+    }
 
     _background = Background::create();
     addChild(_background, -100);

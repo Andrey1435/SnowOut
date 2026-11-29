@@ -18,6 +18,10 @@ namespace Config
     constexpr float PLAYER_SCALE = 0.45;
     constexpr float PLAYER_BODY_W = 60;
     constexpr float PLAYER_BODY_H = 150;
+    constexpr float PLAYER_START_X = 200;
+    constexpr float PLAYER_START_Y = 120;
+    constexpr float PLAYER_WALK_FRAME_TIME = 0.09f;
+    constexpr float PLAYER_RUN_FRAME_TIME = 0.07f;
 
     constexpr float WALK_SPEED = 300;
     constexpr float RUN_SPEED = 520;
