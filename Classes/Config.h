@@ -26,6 +26,11 @@ namespace Config
     constexpr float WALK_SPEED = 300;
     constexpr float RUN_SPEED = 520;
     constexpr float JUMP_SPEED = 950;
+    constexpr float JUMP_START_TIME = 0.08f;
+    constexpr float LAND_TIME = 0.12f;
+    constexpr float GROUND_PROBE_START = 2.0f;
+    constexpr float GROUND_PROBE_DEPTH = 8.0f;
+    constexpr float GROUNDED_VERTICAL_SPEED = 1.0f;
     constexpr float GROUND_ACCEL = 6000;
     constexpr float ICE_ACCEL = 500;
     constexpr float ICE_DECEL = 250;

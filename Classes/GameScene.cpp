@@ -117,7 +117,7 @@ void GameScene::update(float dt)
 #endif
         if (_player)
         {
-            _player->updateMovement(dt, *_input);
+            _player->updateMovement(dt, *_input, *getPhysicsWorld());
             _hud->setEnergy(_player->energyRatio());
         }
         _camera->update(dt);
