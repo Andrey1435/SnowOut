@@ -27,6 +27,9 @@
     <ClCompile Include="..\Classes\DebugTools.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\InputController.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\SaveSystem.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -90,6 +93,9 @@
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\DebugTools.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\InputController.h">
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\SaveSystem.h">

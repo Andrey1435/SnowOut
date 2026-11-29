@@ -5,6 +5,7 @@
 #include "DebugTools.h"
 #include "LevelBuilder.h"
 #include "HUD.h"
+#include "InputController.h"
 #include "MainMenuScene.h"
 #include "SnowEffect.h"
 #include "Strings.h"
@@ -32,6 +33,7 @@ Scene* GameScene::createScene(const SaveData& save)
 
 GameScene::~GameScene()
 {
+    CC_SAFE_RELEASE(_input);
     delete _camera;
     delete _level;
 }
@@ -76,12 +78,11 @@ bool GameScene::init(const SaveData& save)
     _hud->updateView(_camera->getViewOrigin());
     updateView(true);
 
-    auto listener = EventListenerKeyboard::create();
-    listener->onKeyPressed = CC_CALLBACK_2(GameScene::onKeyPressed, this);
-    getEventDispatcher()->addEventListenerWithSceneGraphPriority(listener, this);
+    _input = new InputController();
+    _input->attach(this);
 
 #if COCOS2D_DEBUG > 0
-    _debug = DebugTools::create(this, _camera, _level->worldBounds);
+    _debug = DebugTools::create(this, _camera, _level->worldBounds, _input);
     addChild(_debug);
 #endif
 
@@ -91,10 +92,21 @@ bool GameScene::init(const SaveData& save)
 
 void GameScene::update(float dt)
 {
-    if (_paused) return;
-    _camera->update(dt);
-    updateView(false);
-    _hud->updateView(_camera->getViewOrigin());
+    if (_input->wasPressed(Key::Pause) && !_hud->cancelConfirmation())
+        setPaused(!_paused);
+
+    if (!_paused)
+    {
+#if COCOS2D_DEBUG > 0
+        if (_input->wasPressed(Key::DebugHint))
+            _hud->showMessage(Str::HINT_PAUSE, Config::HUD_MESSAGE_TIME);
+        _debug->update(dt);
+#endif
+        _camera->update(dt);
+        updateView(false);
+        _hud->updateView(_camera->getViewOrigin());
+    }
+    _input->endFrame();
 }
 
 void GameScene::updateView(bool instant)
@@ -108,26 +120,14 @@ void GameScene::updateView(bool instant)
     _snow->updateView(viewOrigin);
 }
 
-void GameScene::onKeyPressed(EventKeyboard::KeyCode keyCode, Event* event)
-{
-    if (keyCode == EventKeyboard::KeyCode::KEY_ESCAPE && !_hud->cancelConfirmation())
-        setPaused(!_paused);
-#if COCOS2D_DEBUG > 0
-    if (!_paused && keyCode == EventKeyboard::KeyCode::KEY_H)
-        _hud->showMessage(Str::HINT_PAUSE, Config::HUD_MESSAGE_TIME);
-#endif
-}
-
 void GameScene::setPaused(bool paused)
 {
     if (_paused == paused) return;
     _paused = paused;
+    _input->reset();
     getPhysicsWorld()->setSpeed(paused ? 0.0f : 1.0f);
     pauseSubtree(_world, paused);
     pauseSubtree(_snow, paused);
     pauseSubtree(_background, paused);
-#if COCOS2D_DEBUG > 0
-    pauseSubtree(_debug, paused);
-#endif
     _hud->setPausedView(paused);
 }
