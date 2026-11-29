@@ -63,11 +63,11 @@ bool GameScene::init(const SaveData& save)
     if (_activeCheckpoint == 0)
     {
         PlayerAnimations::preload();
-        auto player = Player::create();
-        if (!player) return false;
-        player->setPosition(start + Vec2(Config::PLAYER_START_X, Config::PLAYER_START_Y));
-        _world->addChild(player);
-        _camera->setTarget(player);
+        _player = Player::create();
+        if (!_player) return false;
+        _player->setPosition(start + Vec2(Config::PLAYER_START_X, Config::PLAYER_START_Y));
+        _world->addChild(_player);
+        _camera->setTarget(_player);
         _camera->snapTo();
     }
 
@@ -115,6 +115,11 @@ void GameScene::update(float dt)
             _hud->showMessage(Str::HINT_PAUSE, Config::HUD_MESSAGE_TIME);
         _debug->update(dt);
 #endif
+        if (_player)
+        {
+            _player->updateMovement(dt, *_input);
+            _hud->setEnergy(_player->energyRatio());
+        }
         _camera->update(dt);
         updateView(false);
         _hud->updateView(_camera->getViewOrigin());
