@@ -57,6 +57,9 @@
     <ClCompile Include="..\Classes\Background.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\HUD.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\SnowEffect.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -108,6 +111,9 @@
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\Background.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\HUD.h">
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\SnowEffect.h">

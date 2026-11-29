@@ -36,6 +36,12 @@ bool DebugTools::init(Scene* scene, CameraController* camera, Rect worldBounds)
     return true;
 }
 
+void DebugTools::pause()
+{
+    _down.clear();
+    Node::pause();
+}
+
 void DebugTools::update(float dt)
 {
     if (!_freeCamera) return;

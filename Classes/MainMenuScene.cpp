@@ -19,14 +19,15 @@ bool MainMenuScene::init()
     addBackground();
     addTitle();
 
-    auto newGameButton = addButton(Str::NEW_GAME, 540);
-    newGameButton->addClickEventListener([this](Ref*) { onNewGame(); });
-
-    _continueButton = addButton(Str::CONTINUE, 420);
+    _continueButton = addButton(Str::CONTINUE, 540);
     _continueButton->addClickEventListener([this](Ref*) { onContinue(); });
-    _continueButton->setEnabled(false);
-    _continueButton->setBright(false);
-    _continueButton->setTitleColor(Color3B::GRAY);
+    const bool canContinue = SaveSystem::hasSave();
+    _continueButton->setEnabled(canContinue);
+    _continueButton->setBright(canContinue);
+    if (!canContinue) _continueButton->setTitleColor(Color3B::GRAY);
+
+    auto newGameButton = addButton(Str::NEW_GAME, 420);
+    newGameButton->addClickEventListener([this](Ref*) { onNewGame(); });
 
     auto exitButton = addButton(Str::EXIT, 300);
     exitButton->addClickEventListener([this](Ref*) { onExitGame(); });

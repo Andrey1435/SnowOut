@@ -2,6 +2,10 @@
 #include "Config.h"
 #include "MainMenuScene.h"
 
+#if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
+#include <windows.h>
+#endif
+
 #define USE_AUDIO_ENGINE 1
 
 #if USE_AUDIO_ENGINE && USE_SIMPLE_AUDIO_ENGINE
@@ -63,7 +67,17 @@ bool AppDelegate::applicationDidFinishLaunching() {
     director->setDisplayStats(false);
 #endif
 
-    director->setAnimationInterval(1.0 / 60);
+    int frameRate = Config::DEFAULT_FRAME_RATE;
+#if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
+    DEVMODEW displayMode = {};
+    displayMode.dmSize = sizeof(displayMode);
+    if (EnumDisplaySettingsW(nullptr, ENUM_CURRENT_SETTINGS, &displayMode) &&
+        displayMode.dmDisplayFrequency > 1)
+    {
+        frameRate = static_cast<int>(displayMode.dmDisplayFrequency);
+    }
+#endif
+    director->setAnimationInterval(1.0f / frameRate);
 
     glview->setDesignResolutionSize(designResolutionSize.width, designResolutionSize.height, ResolutionPolicy::SHOW_ALL);
     director->setContentScaleFactor(1);
