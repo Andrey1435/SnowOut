@@ -26,7 +26,7 @@ namespace Str
     constexpr const char* FOUND_FUEL = "Знайдено: каністра пального";
 
     constexpr const char* PROGRESS_SAVED = "Прогрес збережено";
-    constexpr const char* HINT_PAUSE = u8"Esc — пауза";
+    constexpr const char* HINT_PAUSE = u8"A - вліво, D - вправо, W - вгору\nShift - біг\nE - взаємодіяти\nEsc - пауза";
     constexpr const char* PAUSE_SYMBOL = "II";
     constexpr const char* RESUME_SYMBOL = u8"▶";
     constexpr const char* RESTART_SYMBOL = u8"↻";

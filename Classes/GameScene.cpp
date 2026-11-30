@@ -117,14 +117,20 @@ bool GameScene::init(const SaveData& save)
 
 void GameScene::update(float dt)
 {
-    if (_input->wasPressed(Key::Pause) && !_hud->cancelConfirmation())
+    if (_input->wasPressed(Key::Pause) && !_hud->cancelConfirmation() && !_hud->closeHint())
         setPaused(!_paused);
+
+#if COCOS2D_DEBUG > 0
+    if (_input->wasPressed(Key::DebugHint))
+    {
+        if (!_hud->closeHint() && !_paused)
+            _hud->openHint(Str::HINT_PAUSE);
+    }
+#endif
 
     if (!_paused)
     {
 #if COCOS2D_DEBUG > 0
-        if (_input->wasPressed(Key::DebugHint))
-            _hud->showMessage(Str::HINT_PAUSE, Config::HUD_MESSAGE_TIME);
         _debug->update(dt);
 #endif
         if (_mode == GameMode::Driving)
