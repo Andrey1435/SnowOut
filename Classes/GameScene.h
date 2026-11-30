@@ -7,6 +7,7 @@
 USING_NS_CC;
 
 class Background;
+class Campfire;
 class CameraController;
 class DebugTools;
 class HUD;
@@ -14,6 +15,7 @@ class InputController;
 class LevelContext;
 class Player;
 class SnowEffect;
+class Vehicle;
 
 class GameScene : public Scene
 {
@@ -24,8 +26,17 @@ public:
     virtual void update(float dt) override;
 
 private:
+    enum class GameMode { OnFoot, Driving };
+
     void updateView(bool instant);
     void setPaused(bool paused);
+    Vec2 checkpointPosition() const;
+    void killPlayer();
+    void respawn();
+    void onRestartPressed();
+    void onCheckpointTouched(Campfire* campfire);
+    void saveProgress() const;
+    void startDrivingAtRoadStart();
 
     Node* _world = nullptr;
     LevelContext* _level = nullptr;
@@ -35,6 +46,8 @@ private:
     HUD* _hud = nullptr;
     InputController* _input = nullptr;
     Player* _player = nullptr;
+    Vehicle* _vehicle = nullptr;
+    GameMode _mode = GameMode::OnFoot;
     bool _paused = false;
     int _activeCheckpoint = 0;
     int _currentZone = 0;

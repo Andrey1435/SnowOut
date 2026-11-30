@@ -114,6 +114,17 @@ namespace Config
     constexpr float HUD_MENU_FONT = 30;
     constexpr float HUD_MENU_ICON_SIZE = 128;
     constexpr int DRIVING_CHECKPOINT = 3;
+    constexpr float CAMPFIRE_TRIGGER_W = 100.0f, CAMPFIRE_TRIGGER_H = 100.0f;
+    constexpr float CAMPFIRE_FLICKER_TIME = 0.3f, CAMPFIRE_FLICKER_SCALE = 1.08f;
+    constexpr float FIRST_CAMPFIRE_X = 325.0f, TEST_CAMPFIRE_X = 1500.0f;
+    constexpr float DRIVING_START_X = 280.0f, DRIVING_FLOOR_Y = 80.0f;
+    constexpr int DRIVING_PREVIEW_TILE_COUNT = 23;
+    constexpr float CAR_BODY_W = 320.0f, CAR_BODY_H = 150.0f;
+    constexpr float CAR_REAR_WHEEL_X = -110.5f, CAR_FRONT_WHEEL_X = 36.5f;
+    constexpr float CAR_WHEEL_RADIUS = 33.6f;
+    constexpr float CAR_HEADLIGHT_X = 62.0f, CAR_HEADLIGHT_Y = 79.0f;
+    constexpr float CAR_HEADLIGHT_W = 350.0f, CAR_HEADLIGHT_H = 150.0f;
+    constexpr int CAR_HEADLIGHT_OPACITY = 180;
 }
 
 #endif

@@ -16,10 +16,21 @@ void logMissing(const char* path)
         CCLOG("HUD: missing or unreadable asset %s", path);
 }
 
+std::string resolveAsset(const char* path)
+{
+    auto files = FileUtils::getInstance();
+    const bool notify = files->isPopupNotify();
+    files->setPopupNotify(false);
+    const auto resolvedPath = files->fullPathForFilename(path);
+    files->setPopupNotify(notify);
+    return resolvedPath;
+}
+
 Texture2D* loadTexture(const char* path)
 {
-    if (FileUtils::getInstance()->isFileExist(path))
-        if (auto texture = Director::getInstance()->getTextureCache()->addImage(path)) return texture;
+    const auto resolvedPath = resolveAsset(path);
+    if (!resolvedPath.empty())
+        if (auto texture = Director::getInstance()->getTextureCache()->addImage(resolvedPath)) return texture;
     logMissing(path);
     return nullptr;
 }
@@ -55,8 +66,9 @@ Node* makeEnergyIcon(const Color3B& color)
 
 Label* makeLabel(const std::string& text, float size)
 {
-    if (FileUtils::getInstance()->isFileExist(Assets::FONT))
-        if (auto label = Label::createWithTTF(text, Assets::FONT, size)) return label;
+    const auto path = resolveAsset(Assets::FONT);
+    if (!path.empty())
+        if (auto label = Label::createWithTTF(text, path, size)) return label;
     logMissing(Assets::FONT);
     return Label::createWithSystemFont(text, "Arial", size);
 }

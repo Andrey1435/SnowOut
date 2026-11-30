@@ -41,6 +41,8 @@ bool Player::init()
 
 void Player::updateMovement(float dt, const InputController& input, PhysicsWorld& world)
 {
+    if (_dead || _inCar) return;
+
     const int direction = static_cast<int>(input.isDown(Key::Right))
                         - static_cast<int>(input.isDown(Key::Left));
     _running = direction != 0 && input.isDown(Key::Run)
@@ -194,4 +196,64 @@ void Player::setMovementAnimation(Movement movement, bool refresh)
     if (!frame && movement != Movement::Idle)
         frame = PlayerAnimations::frame(Assets::PLAYER_SET_BASE, "idle");
     if (frame) _sprite->setSpriteFrame(frame);
+}
+
+Rect Player::getBodyRect() const
+{
+    const auto position = getPosition();
+    return Rect(position.x - Config::PLAYER_BODY_W / 2, position.y,
+                Config::PLAYER_BODY_W, Config::PLAYER_BODY_H);
+}
+
+void Player::die()
+{
+    if (_dead || _inCar) return;
+
+    _dead = true;
+    _health = 0.0f;
+    getPhysicsBody()->setVelocity(Vec2::ZERO);
+    getPhysicsBody()->setEnabled(false);
+    setVisible(false);
+    setMovementAnimation(Movement::Idle);
+    if (onDied) onDied();
+}
+
+void Player::takeDamage(float amount)
+{
+    if (_dead || _inCar || !(amount > 0.0f)) return;
+
+    _health = std::max(0.0f, _health - amount);
+    if (_health == 0.0f) die();
+}
+
+void Player::healFull()
+{
+    if (!_dead) _health = Config::HEALTH_MAX;
+}
+
+void Player::respawnAt(Vec2 position)
+{
+    auto body = getPhysicsBody();
+    body->setVelocity(Vec2::ZERO);
+    body->resetForces();
+    body->setGravityEnable(true);
+    setPosition(position);
+    _grounded = false;
+    _running = false;
+    _poseTime = 0.0f;
+    _airPeakY = position.y;
+    _regenDelay = 0.0f;
+    _energy = Config::ENERGY_MAX;
+    _dead = false;
+    healFull();
+    setMovementAnimation(Movement::Idle, true);
+    setInCar(false);
+}
+
+void Player::setInCar(bool inCar)
+{
+    _inCar = inCar;
+    getPhysicsBody()->setVelocity(Vec2::ZERO);
+    getPhysicsBody()->setEnabled(!inCar && !_dead);
+    setVisible(!inCar && !_dead);
 }

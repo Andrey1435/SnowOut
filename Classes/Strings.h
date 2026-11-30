@@ -38,6 +38,7 @@ namespace Str
     constexpr const char* MENU_SYMBOL = u8"⌂";
     constexpr const char* CONFIRM_SYMBOL = u8"✓";
     constexpr const char* CANCEL_SYMBOL = u8"×";
+    constexpr const char* SAVE_FAILED = u8"Не вдалося зберегти прогрес";
 }
 
 #endif

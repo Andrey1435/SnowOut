@@ -1,4 +1,5 @@
 #include "LevelContext.h"
+#include "Campfire.h"
 #include "Platform.h"
 
 USING_NS_CC;
@@ -28,7 +29,12 @@ Pickup* LevelContext::addPickup(PickupType type, Vec2 position)
 
 Campfire* LevelContext::addCampfire(Vec2 position)
 {
-    return nullptr;
+    auto campfire = Campfire::create(position, static_cast<int>(campfires.size()));
+    if (!campfire) return nullptr;
+
+    world->addChild(campfire);
+    campfires.push_back(campfire);
+    return campfire;
 }
 
 Icicle* LevelContext::addIcicle(Vec2 top)
@@ -48,6 +54,7 @@ CollapsingBridge* LevelContext::addBridge(Vec2 leftTop, int planks)
 
 void LevelContext::addDeathZone(Rect area)
 {
+    deathZones.push_back(area);
 }
 
 Sprite* LevelContext::addDecor(const char* path, Vec2 position, float scale, int z)
@@ -61,6 +68,35 @@ void LevelContext::addTunnel(Rect area)
 
 void LevelContext::resetAll()
 {
+    for (auto child : world->getChildren())
+    {
+        if (auto object = dynamic_cast<GameObject*>(child)) object->reset();
+    }
+}
+
+void LevelContext::updateTriggers(const Rect& playerRect)
+{
+    for (const auto& area : deathZones)
+    {
+        if (!area.intersectsRect(playerRect)) continue;
+
+        if (onDeathZoneTouched) onDeathZoneTouched();
+        return;
+    }
+
+    for (auto it = campfires.rbegin(); it != campfires.rend(); ++it)
+    {
+        if (!(*it)->getWorldRect().intersectsRect(playerRect)) continue;
+
+        if (onCampfireTouched) onCampfireTouched(*it);
+        return;
+    }
+}
+
+Campfire* LevelContext::getCheckpoint(int index) const
+{
+    if (index < 0 || static_cast<size_t>(index) >= campfires.size()) return nullptr;
+    return campfires[index];
 }
 
 int LevelContext::zoneAt(Vec2 point)
