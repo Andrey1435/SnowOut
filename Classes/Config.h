@@ -22,10 +22,10 @@ namespace Config
     constexpr float PLAYER_START_X = 200;
     constexpr float PLAYER_START_Y = 120;
     constexpr float PLAYER_WALK_FRAME_TIME = 0.09f;
-    constexpr float PLAYER_RUN_FRAME_TIME = 0.07f;
+    constexpr float PLAYER_RUN_FRAME_TIME = 0.06f;
 
     constexpr float WALK_SPEED = 300;
-    constexpr float RUN_SPEED = 520;
+    constexpr float RUN_SPEED = 430;
     constexpr float JUMP_SPEED = 950;
     constexpr float JUMP_START_TIME = 0.08f;
     constexpr float LAND_TIME = 0.12f;

@@ -182,8 +182,8 @@ void Player::setMovementAnimation(Movement movement, bool refresh)
     switch (movement)
     {
     case Movement::JumpStart: pose = "jump_1"; break;
-    case Movement::Airborne: pose = "jump_2"; break;
-    case Movement::Falling: pose = "jump"; break;
+    case Movement::Airborne:
+    case Movement::Falling: pose = "jump_2"; break;
     case Movement::Land: pose = "jump_3"; break;
     default: break;
     }
