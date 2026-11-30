@@ -134,6 +134,16 @@ bool HUD::init()
     addButton(_confirmationOverlay, Assets::UI_BUTTON_CANCEL, Str::CANCEL_SYMBOL,
               center + buttonStep / 2, Assets::UI_BUTTON_CANCEL_SELECTED)
         ->addClickEventListener([this](Ref*) { cancelConfirmation(); });
+
+    _hintOverlay = LayerColor::create(shade, Config::DESIGN_W, Config::DESIGN_H);
+    addChild(_hintOverlay, 1);
+    _hintModalLabel = makeLabel("", Config::HUD_HINT_FONT);
+    _hintModalLabel->setAlignment(TextHAlignment::CENTER);
+    _hintModalLabel->setPosition(center);
+    _hintModalLabel->enableOutline(Color4B::BLACK, 2);
+    _hintOverlay->addChild(_hintModalLabel);
+    _hintOverlay->setVisible(false);
+
     setPausedView(false);
     return true;
 }
@@ -244,9 +254,11 @@ void HUD::updateView(Vec2 viewOrigin)
 void HUD::setPausedView(bool paused)
 {
     const bool confirming = _confirmation != Confirmation::None;
-    _gameControls->setVisible(!paused && !confirming);
-    _pauseOverlay->setVisible(paused && !confirming);
+    const bool hint = _hintOverlay->isVisible();
+    _gameControls->setVisible(!paused && !confirming && !hint);
+    _pauseOverlay->setVisible(paused && !confirming && !hint);
     _confirmationOverlay->setVisible(confirming);
+    _hintOverlay->setVisible(hint);
     if (paused) _hint->pause();
     else _hint->resume();
 }
@@ -266,6 +278,24 @@ bool HUD::cancelConfirmation()
     _confirmation = Confirmation::None;
     if (!_restorePause && onResume) onResume();
     setPausedView(_restorePause);
+    return true;
+}
+
+void HUD::openHint(const std::string& text)
+{
+    if (_hintOverlay->isVisible()) return;
+    _hintModalLabel->setString(text);
+    _hintOverlay->setVisible(true);
+    if (onPause) onPause();
+    setPausedView(true);
+}
+
+bool HUD::closeHint()
+{
+    if (!_hintOverlay->isVisible()) return false;
+    _hintOverlay->setVisible(false);
+    if (onResume) onResume();
+    setPausedView(false);
     return true;
 }
 
