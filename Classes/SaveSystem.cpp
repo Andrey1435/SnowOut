@@ -8,17 +8,32 @@ static const char* KEY_CHECKPOINT = "checkpoint";
 static const char* KEY_HAS_AXE = "has_axe";
 static const char* KEY_HAS_CRAMPONS = "has_crampons";
 
+static UserDefault* getStorage()
+{
+    auto storage = UserDefault::getInstance();
+    if (!storage)
+    {
+        static bool logged = false;
+        if (!logged)
+        {
+            CCLOG("SaveSystem: cannot open UserDefault storage");
+            logged = true;
+        }
+    }
+    return storage;
+}
+
 bool SaveSystem::hasSave()
 {
-    return UserDefault::getInstance()->getBoolForKey(KEY_EXISTS, false);
+    auto storage = getStorage();
+    return storage && storage->getBoolForKey(KEY_EXISTS, false);
 }
 
 SaveData SaveSystem::load()
 {
     SaveData data;
-    if (!hasSave()) return data;
-
-    auto storage = UserDefault::getInstance();
+    auto storage = getStorage();
+    if (!storage || !storage->getBoolForKey(KEY_EXISTS, false)) return data;
     data.exists = true;
     data.checkpoint = storage->getIntegerForKey(KEY_CHECKPOINT, 0);
     data.hasAxe = storage->getBoolForKey(KEY_HAS_AXE, false);
@@ -28,17 +43,21 @@ SaveData SaveSystem::load()
 
 void SaveSystem::save(const SaveData& data)
 {
-    auto storage = UserDefault::getInstance();
-    storage->setBoolForKey(KEY_EXISTS, true);
+    auto storage = getStorage();
+    if (!storage) return;
+
     storage->setIntegerForKey(KEY_CHECKPOINT, data.checkpoint);
     storage->setBoolForKey(KEY_HAS_AXE, data.hasAxe);
     storage->setBoolForKey(KEY_HAS_CRAMPONS, data.hasCrampons);
+    storage->setBoolForKey(KEY_EXISTS, true);
     storage->flush();
 }
 
 void SaveSystem::clear()
 {
-    auto storage = UserDefault::getInstance();
+    auto storage = getStorage();
+    if (!storage) return;
+
     storage->deleteValueForKey(KEY_EXISTS);
     storage->deleteValueForKey(KEY_CHECKPOINT);
     storage->deleteValueForKey(KEY_HAS_AXE);

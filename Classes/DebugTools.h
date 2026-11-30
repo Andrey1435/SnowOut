@@ -2,6 +2,7 @@
 #define DEBUG_TOOLS_H
 
 #include "cocos2d.h"
+#include <functional>
 
 USING_NS_CC;
 
@@ -14,6 +15,8 @@ class DebugTools : public Node
 public:
     static DebugTools* create(Scene* scene, CameraController* camera, Rect worldBounds, const InputController* input, Player* player);
     virtual void update(float dt) override;
+    void stopFreeCamera();
+    std::function<void()> onStartDriving;
 
 private:
     bool init(Scene* scene, CameraController* camera, Rect worldBounds, const InputController* input, Player* player);

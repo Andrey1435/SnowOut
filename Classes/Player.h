@@ -3,6 +3,7 @@
 
 #include "cocos2d.h"
 #include "Config.h"
+#include <functional>
 
 class InputController;
 
@@ -13,6 +14,18 @@ public:
     void updateMovement(float dt, const InputController& input, cocos2d::PhysicsWorld& world);
     float energyRatio() const;
     void setGear(bool axe, bool crampons);
+    bool hasAxe() const { return _hasAxe; }
+    bool hasCrampons() const { return _hasCrampons; }
+    bool isDead() const { return _dead; }
+    float healthRatio() const { return _health / Config::HEALTH_MAX; }
+    cocos2d::Rect getBodyRect() const;
+    void die();
+    void takeDamage(float amount);
+    void healFull();
+    void respawnAt(cocos2d::Vec2 position);
+    void setInCar(bool inCar);
+
+    std::function<void()> onDied;
 
 private:
     enum class Movement { Idle, Walk, Run, JumpStart, Airborne, Falling, Land };
@@ -34,6 +47,9 @@ private:
     float _airPeakY = 0.0f;
     float _energy = Config::ENERGY_MAX;
     float _regenDelay = 0.0f;
+    float _health = Config::HEALTH_MAX;
+    bool _dead = false;
+    bool _inCar = false;
 };
 
 #endif

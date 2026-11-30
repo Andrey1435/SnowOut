@@ -39,6 +39,7 @@ void DebugTools::update(float dt)
     if (_input->wasPressed(Key::Debug1)) togglePhysicsDraw();
     if (_input->wasPressed(Key::Debug2)) toggleFreeCamera();
     if (_player && _input->wasPressed(Key::Debug3)) _player->setGear(true, true);
+    if (_input->wasPressed(Key::Debug4) && onStartDriving) onStartDriving();
     if (!_freeCamera) return;
 
     Vec2 direction;
@@ -52,6 +53,11 @@ void DebugTools::update(float dt)
     Vec2 maxPos = Vec2(_worldBounds.getMaxX(), _worldBounds.getMaxY()) - halfView;
     Vec2 position = _freeTarget->getPosition() + direction * Config::DEBUG_CAMERA_SPEED * dt;
     _freeTarget->setPosition(position.getClampPoint(minPos, maxPos));
+}
+
+void DebugTools::stopFreeCamera()
+{
+    if (_freeCamera) toggleFreeCamera();
 }
 
 void DebugTools::togglePhysicsDraw()
