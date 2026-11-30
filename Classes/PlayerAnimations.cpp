@@ -51,7 +51,7 @@ void PlayerAnimations::preload()
 {
     const char* sets[] = {Assets::PLAYER_SET_BASE, Assets::PLAYER_SET_AXE,
                          Assets::PLAYER_SET_CRAMPONS, Assets::PLAYER_SET_FULL};
-    const char* poses[] = {"idle", "jump", "jump_1", "jump_2", "jump_3", "climb"};
+    const char* poses[] = {"idle", "jump_1", "jump_2", "jump_3", "climb"};
     for (const char* set : sets)
     {
         for (const char* pose : poses)
