@@ -1,13 +1,15 @@
 #include "DebugTools.h"
 #include "CameraController.h"
 #include "Config.h"
+#include "InputController.h"
+#include "Player.h"
 
 USING_NS_CC;
 
-DebugTools* DebugTools::create(Scene* scene, CameraController* camera, Rect worldBounds)
+DebugTools* DebugTools::create(Scene* scene, CameraController* camera, Rect worldBounds, const InputController* input, Player* player)
 {
     auto tools = new DebugTools();
-    if (tools->init(scene, camera, worldBounds))
+    if (tools->init(scene, camera, worldBounds, input, player))
     {
         tools->autorelease();
         return tools;
@@ -16,59 +18,40 @@ DebugTools* DebugTools::create(Scene* scene, CameraController* camera, Rect worl
     return nullptr;
 }
 
-bool DebugTools::init(Scene* scene, CameraController* camera, Rect worldBounds)
+bool DebugTools::init(Scene* scene, CameraController* camera, Rect worldBounds, const InputController* input, Player* player)
 {
     if (!Node::init()) return false;
 
     _scene = scene;
     _camera = camera;
     _worldBounds = worldBounds;
+    _input = input;
+    _player = player;
 
     _freeTarget = Node::create();
     addChild(_freeTarget);
 
-    auto listener = EventListenerKeyboard::create();
-    listener->onKeyPressed = CC_CALLBACK_2(DebugTools::onKeyPressed, this);
-    listener->onKeyReleased = CC_CALLBACK_2(DebugTools::onKeyReleased, this);
-    getEventDispatcher()->addEventListenerWithSceneGraphPriority(listener, this);
-
-    scheduleUpdate();
     return true;
-}
-
-void DebugTools::pause()
-{
-    _down.clear();
-    Node::pause();
 }
 
 void DebugTools::update(float dt)
 {
+    if (_input->wasPressed(Key::Debug1)) togglePhysicsDraw();
+    if (_input->wasPressed(Key::Debug2)) toggleFreeCamera();
+    if (_player && _input->wasPressed(Key::Debug3)) _player->setGear(true, true);
     if (!_freeCamera) return;
 
     Vec2 direction;
-    if (isDown(EventKeyboard::KeyCode::KEY_LEFT_ARROW)) direction.x -= 1;
-    if (isDown(EventKeyboard::KeyCode::KEY_RIGHT_ARROW)) direction.x += 1;
-    if (isDown(EventKeyboard::KeyCode::KEY_DOWN_ARROW)) direction.y -= 1;
-    if (isDown(EventKeyboard::KeyCode::KEY_UP_ARROW)) direction.y += 1;
+    if (_input->isDown(Key::CameraLeft)) direction.x -= 1;
+    if (_input->isDown(Key::CameraRight)) direction.x += 1;
+    if (_input->isDown(Key::CameraDown)) direction.y -= 1;
+    if (_input->isDown(Key::CameraUp)) direction.y += 1;
 
     Vec2 halfView(Config::DESIGN_W / 2, Config::DESIGN_H / 2);
     Vec2 minPos = _worldBounds.origin + halfView;
     Vec2 maxPos = Vec2(_worldBounds.getMaxX(), _worldBounds.getMaxY()) - halfView;
     Vec2 position = _freeTarget->getPosition() + direction * Config::DEBUG_CAMERA_SPEED * dt;
     _freeTarget->setPosition(position.getClampPoint(minPos, maxPos));
-}
-
-void DebugTools::onKeyPressed(EventKeyboard::KeyCode keyCode, Event* event)
-{
-    _down.insert(keyCode);
-    if (keyCode == EventKeyboard::KeyCode::KEY_F1) togglePhysicsDraw();
-    if (keyCode == EventKeyboard::KeyCode::KEY_F2) toggleFreeCamera();
-}
-
-void DebugTools::onKeyReleased(EventKeyboard::KeyCode keyCode, Event* event)
-{
-    _down.erase(keyCode);
 }
 
 void DebugTools::togglePhysicsDraw()
@@ -92,9 +75,4 @@ void DebugTools::toggleFreeCamera()
         _camera->setTarget(_previousTarget);
         _camera->snapTo();
     }
-}
-
-bool DebugTools::isDown(EventKeyboard::KeyCode keyCode) const
-{
-    return _down.count(keyCode) > 0;
 }

@@ -16,12 +16,22 @@ namespace Config
     constexpr float GRAVITY = -2200;
 
     constexpr float PLAYER_SCALE = 0.45;
+    constexpr float PLAYER_SPRITE_BOTTOM_PADDING = 22.0f;
     constexpr float PLAYER_BODY_W = 60;
     constexpr float PLAYER_BODY_H = 150;
+    constexpr float PLAYER_START_X = 200;
+    constexpr float PLAYER_START_Y = 120;
+    constexpr float PLAYER_WALK_FRAME_TIME = 0.09f;
+    constexpr float PLAYER_RUN_FRAME_TIME = 0.06f;
 
     constexpr float WALK_SPEED = 300;
-    constexpr float RUN_SPEED = 520;
+    constexpr float RUN_SPEED = 430;
     constexpr float JUMP_SPEED = 950;
+    constexpr float JUMP_START_TIME = 0.08f;
+    constexpr float LAND_TIME = 0.12f;
+    constexpr float GROUND_PROBE_START = 2.0f;
+    constexpr float GROUND_PROBE_DEPTH = 8.0f;
+    constexpr float GROUNDED_VERTICAL_SPEED = 1.0f;
     constexpr float GROUND_ACCEL = 6000;
     constexpr float ICE_ACCEL = 500;
     constexpr float ICE_DECEL = 250;
@@ -78,6 +88,8 @@ namespace Config
     constexpr float PLATFORM_TILE_W = 256;
     constexpr float PLATFORM_TILE_H = 64;
     constexpr float PLATFORM_SCALE = 0.5;
+    constexpr float ROCK_SPRITE_TOP_PADDING = 13.0f;
+    constexpr float ICE_SPRITE_TOP_PADDING = 22.0f;
     constexpr float ICE_WALL_SCALE = 0.6;
     constexpr float ICICLE_SCALE = 0.6;
     constexpr float PLANK_SCALE = 0.6;

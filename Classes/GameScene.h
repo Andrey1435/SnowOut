@@ -10,7 +10,9 @@ class Background;
 class CameraController;
 class DebugTools;
 class HUD;
+class InputController;
 class LevelContext;
+class Player;
 class SnowEffect;
 
 class GameScene : public Scene
@@ -22,7 +24,6 @@ public:
     virtual void update(float dt) override;
 
 private:
-    void onKeyPressed(EventKeyboard::KeyCode keyCode, Event* event);
     void updateView(bool instant);
     void setPaused(bool paused);
 
@@ -32,6 +33,8 @@ private:
     Background* _background = nullptr;
     SnowEffect* _snow = nullptr;
     HUD* _hud = nullptr;
+    InputController* _input = nullptr;
+    Player* _player = nullptr;
     bool _paused = false;
     int _activeCheckpoint = 0;
     int _currentZone = 0;
