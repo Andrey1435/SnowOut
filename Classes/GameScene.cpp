@@ -145,7 +145,7 @@ void GameScene::update(float dt)
         else if (!_player->isDead())
         {
             _player->updateMovement(dt, *_input, *getPhysicsWorld());
-            _level->updateTriggers(_player->getBodyRect());
+            _level->updateTriggers(_player->getBodyRect(), dt);
             _hud->setHealth(_player->healthRatio());
             _hud->setEnergy(_player->energyRatio());
         }

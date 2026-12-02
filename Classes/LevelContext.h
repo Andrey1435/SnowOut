@@ -57,7 +57,7 @@ public:
     void addTunnel(Rect area);
 
     void resetAll();
-    void updateTriggers(const Rect& playerRect);
+    void updateTriggers(const Rect& playerRect, float dt);
     Campfire* getCheckpoint(int index) const;
     int zoneAt(Vec2 point);
 

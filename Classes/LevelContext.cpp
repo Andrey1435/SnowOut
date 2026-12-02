@@ -1,6 +1,10 @@
 #include "LevelContext.h"
 #include "Campfire.h"
+#include "CollapsingBridge.h"
+#include "Config.h"
+#include "Icicle.h"
 #include "Platform.h"
+#include "Spikes.h"
 
 USING_NS_CC;
 
@@ -39,17 +43,34 @@ Campfire* LevelContext::addCampfire(Vec2 position)
 
 Icicle* LevelContext::addIcicle(Vec2 top)
 {
-    return nullptr;
+    float groundY = -Config::DESIGN_H;
+    for (auto platform : platforms)
+    {
+        Rect rect = platform->getWorldRect();
+        bool below = rect.getMaxY() <= top.y && rect.getMaxY() > groundY;
+        if (below && top.x >= rect.getMinX() && top.x <= rect.getMaxX()) groundY = rect.getMaxY();
+    }
+
+    auto icicle = Icicle::create(top, groundY);
+    world->addChild(icicle);
+    icicles.push_back(icicle);
+    return icicle;
 }
 
 Spikes* LevelContext::addSpikes(Vec2 leftBottom, float width)
 {
-    return nullptr;
+    auto spike = Spikes::create(leftBottom, width);
+    world->addChild(spike);
+    spikes.push_back(spike);
+    return spike;
 }
 
 CollapsingBridge* LevelContext::addBridge(Vec2 leftTop, int planks)
 {
-    return nullptr;
+    auto bridge = CollapsingBridge::create(leftTop, planks);
+    world->addChild(bridge);
+    bridges.push_back(bridge);
+    return bridge;
 }
 
 void LevelContext::addDeathZone(Rect area)
@@ -74,7 +95,7 @@ void LevelContext::resetAll()
     }
 }
 
-void LevelContext::updateTriggers(const Rect& playerRect)
+void LevelContext::updateTriggers(const Rect& playerRect, float dt)
 {
     for (const auto& area : deathZones)
     {
@@ -83,6 +104,27 @@ void LevelContext::updateTriggers(const Rect& playerRect)
         if (onDeathZoneTouched) onDeathZoneTouched();
         return;
     }
+
+    for (auto spike : spikes)
+    {
+        if (!spike->getWorldRect().intersectsRect(playerRect)) continue;
+
+        if (onDeathZoneTouched) onDeathZoneTouched();
+        return;
+    }
+
+    for (auto icicle : icicles)
+    {
+        icicle->update(dt, playerRect);
+        if (!icicle->isFalling() || !icicle->getHitRect().intersectsRect(playerRect)) continue;
+
+        if (onDeathZoneTouched) onDeathZoneTouched();
+        return;
+    }
+
+    Rect feetRect(playerRect.origin.x, playerRect.origin.y - Config::FEET_RECT_HALF_HEIGHT,
+                  playerRect.size.width, 2 * Config::FEET_RECT_HALF_HEIGHT);
+    for (auto bridge : bridges) bridge->update(dt, feetRect);
 
     for (auto it = campfires.rbegin(); it != campfires.rend(); ++it)
     {

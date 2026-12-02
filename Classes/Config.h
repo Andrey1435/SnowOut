@@ -53,12 +53,22 @@ namespace Config
     constexpr float INTERACT_DISTANCE = 160;
     constexpr float RESPAWN_DELAY = 0.8;
 
-    constexpr float ICICLE_WARN_TIME = 0.7;
+    constexpr float ICICLE_WARN_TIME = 0.3;
     constexpr float ICICLE_GRAVITY = 2500;
     constexpr float ICICLE_TRIGGER_HALF_W = 120;
+    constexpr float ICICLE_WIDTH = 38;
+    constexpr float ICICLE_HEIGHT = 96;
+    constexpr float ICICLE_HIT_WIDTH_RATIO = 0.6;
+    constexpr float ICICLE_SHAKE_X = 3;
+    constexpr float ICICLE_SHAKE_SPEED = 60;
+    constexpr float ICICLE_SHATTER_TIME = 0.15;
 
     constexpr float BRIDGE_COLLAPSE_DELAY = 0.4;
-    constexpr float BRIDGE_PLANK_INTERVAL = 0.08;
+    constexpr float BRIDGE_PLANK_INTERVAL = 0.2;
+    constexpr float BRIDGE_FALL_TIME = 0.7;
+    constexpr float BRIDGE_FALL_DISTANCE = 800;
+    constexpr float BRIDGE_FALL_ROTATION = 60;
+    constexpr float FEET_RECT_HALF_HEIGHT = 4;
 
     constexpr float CAMERA_LERP = 6;
     constexpr float CAMERA_LOOK_AHEAD_X = 200;
@@ -90,6 +100,11 @@ namespace Config
     constexpr float PLATFORM_SCALE = 0.5;
     constexpr float ROCK_SPRITE_TOP_PADDING = 13.0f;
     constexpr float ICE_SPRITE_TOP_PADDING = 22.0f;
+    constexpr float SPIKES_SCALE = 0.4;
+    constexpr float SPIKES_TILE_W = 256;
+    constexpr float SPIKES_HEIGHT = 64;
+    constexpr float SPIKES_HIT_HEIGHT_RATIO = 0.7;
+    constexpr float SPIKES_HIT_INSET_X = 6;
     constexpr float ICE_WALL_SCALE = 0.6;
     constexpr float ICICLE_SCALE = 0.6;
     constexpr float PLANK_SCALE = 0.6;

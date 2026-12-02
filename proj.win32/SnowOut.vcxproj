@@ -171,6 +171,9 @@ xcopy "$(ProjectDir)..\Resources" "$(OutDir)\Resources\" /D /E /I /F /Y
     <ClCompile Include="..\Classes\CameraController.cpp" />
     <ClCompile Include="..\Classes\Background.cpp" />
     <ClCompile Include="..\Classes\SnowEffect.cpp" />
+    <ClCompile Include="..\Classes\Spikes.cpp" />
+    <ClCompile Include="..\Classes\Icicle.cpp" />
+    <ClCompile Include="..\Classes\CollapsingBridge.cpp" />
     <ClCompile Include="..\Classes\HUD.cpp" />
     <ClCompile Include="..\Classes\Campfire.cpp" />
     <ClCompile Include="..\Classes\SoundManager.cpp" />
@@ -197,6 +200,9 @@ xcopy "$(ProjectDir)..\Resources" "$(OutDir)\Resources\" /D /E /I /F /Y
     <ClInclude Include="..\Classes\CameraController.h" />
     <ClInclude Include="..\Classes\Background.h" />
     <ClInclude Include="..\Classes\SnowEffect.h" />
+    <ClInclude Include="..\Classes\Spikes.h" />
+    <ClInclude Include="..\Classes\Icicle.h" />
+    <ClInclude Include="..\Classes\CollapsingBridge.h" />
     <ClInclude Include="..\Classes\HUD.h" />
     <ClInclude Include="..\Classes\Campfire.h" />
     <ClInclude Include="..\Classes\SoundManager.h" />
