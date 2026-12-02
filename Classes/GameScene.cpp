@@ -72,7 +72,7 @@ bool GameScene::init(const SaveData& save)
     PlayerAnimations::preload();
     _player = Player::create();
     if (!_player) return false;
-    _player->setPosition(checkpointPosition());
+    _player->respawnAt(checkpointPosition());
     if (save.exists) _player->setGear(save.hasAxe, save.hasCrampons);
     _world->addChild(_player);
     _camera->setTarget(_player);
@@ -94,6 +94,10 @@ bool GameScene::init(const SaveData& save)
     };
     _level->onDeathZoneTouched = [this]() { killPlayer(); };
     _level->onCampfireTouched = [this](Campfire* campfire) { onCheckpointTouched(campfire); };
+    _player->onLanded = [this](float fallHeight) {
+        if (fallHeight > Config::SAFE_FALL_HEIGHT)
+            _player->takeDamage((fallHeight - Config::SAFE_FALL_HEIGHT) * Config::FALL_DAMAGE_PER_PX);
+    };
     _player->onDied = [this]() {
         _hud->setHealth(_player->healthRatio());
         _world->scheduleOnce([this](float) { respawn(); }, Config::RESPAWN_DELAY, RESPAWN_KEY);
@@ -145,7 +149,7 @@ void GameScene::update(float dt)
         else if (!_player->isDead())
         {
             _player->updateMovement(dt, *_input, *getPhysicsWorld());
-            _level->updateTriggers(_player->getBodyRect(), dt);
+            if (!_player->isDead()) _level->updateTriggers(_player->getBodyRect(), dt);
             _hud->setHealth(_player->healthRatio());
             _hud->setEnergy(_player->energyRatio());
         }

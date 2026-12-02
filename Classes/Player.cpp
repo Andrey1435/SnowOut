@@ -83,6 +83,7 @@ void Player::updateMovement(float dt, const InputController& input, PhysicsWorld
         : (_running ? Movement::Run : Movement::Walk);
     const auto movement = updateVerticalMovement(dt, input.wasPressed(Key::Up), support != 0,
                                                  velocity, groundMovement);
+    if (_dead) return;
     body->setVelocity(velocity);
 
     if (_sprite && direction != 0) _sprite->setFlippedX(direction < 0);
@@ -145,19 +146,24 @@ Player::Movement Player::updateVerticalMovement(float dt, bool jumpPressed, bool
 
     if (_grounded)
     {
+        const float landingY = getPositionY();
+        if (!wasGrounded && onLanded)
+        {
+            onLanded(_airPeakY - landingY);
+            if (_dead) return Movement::Idle;
+        }
+        _airPeakY = landingY;
+
         if (jumpPressed)
         {
             _grounded = false;
             velocity.y = Config::JUMP_SPEED;
-            _airPeakY = getPositionY();
             _poseTime = Config::JUMP_START_TIME;
             return Movement::JumpStart;
         }
 
         if (!wasGrounded)
             _poseTime = Config::LAND_TIME;
-        else
-            _airPeakY = getPositionY();
         return _poseTime > 0.0f ? Movement::Land : groundMovement;
     }
 

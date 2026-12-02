@@ -26,6 +26,7 @@ public:
     void setInCar(bool inCar);
 
     std::function<void()> onDied;
+    std::function<void(float)> onLanded;
 
 private:
     enum class Movement { Idle, Walk, Run, JumpStart, Airborne, Falling, Land };
