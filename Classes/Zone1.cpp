@@ -32,9 +32,7 @@ void buildZone1(LevelContext& ctx)
     ctx.addPlatform(Vec2(4224, floorTop + 128), 1, PlatformType::Tunnel);
 
     ctx.addPlatform(Vec2(4544, 404), 2, PlatformType::Rock);
-    ctx.addClimbWall(Vec2(5050, 404 + floorTop), 1, 1);
     ctx.addPlatform(Vec2(5120, 584), 3, PlatformType::Rock);
-    ctx.addBreakableWall(Vec2(5760, 584 + floorTop));
 
     ctx.addSpikes(Vec2(680, floorTop), 128);
     ctx.addSpikes(Vec2(2200, floorTop), 128);
