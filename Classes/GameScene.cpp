@@ -9,6 +9,7 @@
 #include "InputController.h"
 #include "MainMenuScene.h"
 #include "Player.h"
+#include "Pickup.h"
 #include "PlayerAnimations.h"
 #include "SnowEffect.h"
 #include "Strings.h"
@@ -94,6 +95,7 @@ bool GameScene::init(const SaveData& save)
     };
     _level->onDeathZoneTouched = [this]() { killPlayer(); };
     _level->onCampfireTouched = [this](Campfire* campfire) { onCheckpointTouched(campfire); };
+    _level->onPickupTouched = [this](Pickup* pickup) { onPickupTouched(pickup); };
     _player->onLanded = [this](float fallHeight) {
         if (fallHeight > Config::SAFE_FALL_HEIGHT)
             _player->takeDamage((fallHeight - Config::SAFE_FALL_HEIGHT) * Config::FALL_DAMAGE_PER_PX);
@@ -235,10 +237,21 @@ void GameScene::onCheckpointTouched(Campfire* campfire)
     _activeCheckpoint = campfire->getIndex();
     campfire->activate();
     _player->healFull();
-    saveProgress();
+    saveProgress(Str::PROGRESS_SAVED);
 }
 
-void GameScene::saveProgress() const
+void GameScene::onPickupTouched(Pickup* pickup)
+{
+    const auto type = pickup->getType();
+    if (type == PickupType::Fuel) return;
+
+    const bool isAxe = type == PickupType::Axe;
+    pickup->collect();
+    _player->setGear(isAxe || _player->hasAxe(), !isAxe || _player->hasCrampons());
+    saveProgress(isAxe ? Str::FOUND_AXE : Str::FOUND_CRAMPONS);
+}
+
+void GameScene::saveProgress(const char* message) const
 {
     SaveData save;
     save.exists = true;
@@ -249,7 +262,7 @@ void GameScene::saveProgress() const
     const auto stored = SaveSystem::load();
     const bool saved = stored.exists && stored.checkpoint == save.checkpoint
         && stored.hasAxe == save.hasAxe && stored.hasCrampons == save.hasCrampons;
-    _hud->showMessage(saved ? Str::PROGRESS_SAVED : Str::SAVE_FAILED, Config::HUD_MESSAGE_TIME);
+    _hud->showMessage(saved ? message : Str::SAVE_FAILED, Config::HUD_MESSAGE_TIME);
 }
 
 void GameScene::startDrivingAtRoadStart()

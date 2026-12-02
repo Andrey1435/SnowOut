@@ -113,6 +113,10 @@ namespace Config
     constexpr float ICICLE_SCALE = 0.6;
     constexpr float PLANK_SCALE = 0.6;
     constexpr float ITEM_SCALE = 0.5;
+    constexpr float ITEM_TRIGGER_SIZE = 64.0f;
+    constexpr float ITEM_BOB_HEIGHT = 8.0f;
+    constexpr float ITEM_BOB_TIME = 0.6f;
+    constexpr float ITEM_COLLECT_TIME = 0.15f;
     constexpr float CAMPFIRE_SCALE = 0.8;
     constexpr float CAR_SCALE = 0.5;
     constexpr float WHEEL_SCALE = 0.35;

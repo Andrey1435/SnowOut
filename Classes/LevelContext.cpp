@@ -5,6 +5,7 @@
 #include "Config.h"
 #include "Icicle.h"
 #include "Platform.h"
+#include "Pickup.h"
 #include "Spikes.h"
 
 USING_NS_CC;
@@ -29,7 +30,11 @@ IceWall* LevelContext::addClimbWall(Vec2 bottomCenter, int segments, int exitDir
 
 Pickup* LevelContext::addPickup(PickupType type, Vec2 position)
 {
-    return nullptr;
+    auto pickup = Pickup::create(type, position);
+    if (!pickup) return nullptr;
+    world->addChild(pickup);
+    pickups.push_back(pickup);
+    return pickup;
 }
 
 Campfire* LevelContext::addCampfire(Vec2 position)
@@ -155,7 +160,14 @@ void LevelContext::updateTriggers(const Rect& playerRect, float dt)
         if (!(*it)->getWorldRect().intersectsRect(playerRect)) continue;
 
         if (onCampfireTouched) onCampfireTouched(*it);
-        return;
+        break;
+    }
+
+    if (!onPickupTouched) return;
+    for (auto pickup : pickups)
+    {
+        if (!pickup->isCollected() && pickup->getWorldRect().intersectsRect(playerRect))
+            onPickupTouched(pickup);
     }
 }
 

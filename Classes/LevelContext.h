@@ -63,6 +63,7 @@ public:
 
     std::function<void()> onDeathZoneTouched;
     std::function<void(Campfire*)> onCampfireTouched;
+    std::function<void(Pickup*)> onPickupTouched;
 };
 
 #endif

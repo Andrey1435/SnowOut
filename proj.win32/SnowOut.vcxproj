@@ -159,6 +159,7 @@ xcopy "$(ProjectDir)..\Resources" "$(OutDir)\Resources\" /D /E /I /F /Y
     <ClCompile Include="..\Classes\DebugTools.cpp" />
     <ClCompile Include="..\Classes\InputController.cpp" />
     <ClCompile Include="..\Classes\Player.cpp" />
+    <ClCompile Include="..\Classes\Pickup.cpp" />
     <ClCompile Include="..\Classes\PlayerAnimations.cpp" />
     <ClCompile Include="..\Classes\SaveSystem.cpp" />
     <ClCompile Include="..\Classes\LevelContext.cpp" />
@@ -191,6 +192,7 @@ xcopy "$(ProjectDir)..\Resources" "$(OutDir)\Resources\" /D /E /I /F /Y
     <ClInclude Include="..\Classes\DebugTools.h" />
     <ClInclude Include="..\Classes\InputController.h" />
     <ClInclude Include="..\Classes\Player.h" />
+    <ClInclude Include="..\Classes\Pickup.h" />
     <ClInclude Include="..\Classes\PlayerAnimations.h" />
     <ClInclude Include="..\Classes\SaveSystem.h" />
     <ClInclude Include="..\Classes\LevelContext.h" />

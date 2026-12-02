@@ -33,6 +33,9 @@
     <ClCompile Include="..\Classes\Player.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\Pickup.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\PlayerAnimations.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -123,6 +126,9 @@
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\Player.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\Pickup.h">
       <Filter>src</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\PlayerAnimations.h">
