@@ -22,8 +22,12 @@ private:
     bool init(Scene* scene, CameraController* camera, Rect worldBounds, const InputController* input, Player* player);
     void togglePhysicsDraw();
     void toggleFreeCamera();
+    void updateCoordinates();
 
     Scene* _scene = nullptr;
+    Label* _coordinates = nullptr;
+    Vec2 _mouse;
+    bool _mouseSeen = false;
     CameraController* _camera = nullptr;
     Rect _worldBounds;
     Node* _freeTarget = nullptr;

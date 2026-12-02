@@ -87,6 +87,7 @@ Sprite* LevelContext::addDecor(const char* path, Vec2 position, float scale, int
     sprite->setAnchorPoint(Vec2::ANCHOR_MIDDLE_BOTTOM);
     sprite->setPosition(position);
     sprite->setScale(scale);
+    sprite->setColor(Color3B(Config::DECOR_TINT, Config::DECOR_TINT, Config::DECOR_TINT));
     world->addChild(sprite, z);
     return sprite;
 }

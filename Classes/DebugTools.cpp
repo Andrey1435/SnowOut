@@ -1,10 +1,12 @@
 #include "DebugTools.h"
+#include "Assets.h"
 #include "CameraController.h"
 #include "Config.h"
 #include "InputController.h"
 #include "Player.h"
 
 USING_NS_CC;
+using namespace std;
 
 DebugTools* DebugTools::create(Scene* scene, CameraController* camera, Rect worldBounds, const InputController* input, Player* player)
 {
@@ -31,11 +33,40 @@ bool DebugTools::init(Scene* scene, CameraController* camera, Rect worldBounds, 
     _freeTarget = Node::create();
     addChild(_freeTarget);
 
+    _coordinates = Label::createWithTTF("", Assets::FONT, Config::DEBUG_LABEL_FONT);
+    _coordinates->enableOutline(Color4B::BLACK, 3);
+    _coordinates->setGlobalZOrder(Config::DEBUG_LABEL_Z);
+    _coordinates->setVisible(false);
+    addChild(_coordinates);
+
+    auto mouse = EventListenerMouse::create();
+    mouse->onMouseMove = [this](EventMouse* event) {
+        _mouse = Vec2(event->getCursorX(), event->getCursorY());
+        _mouseSeen = true;
+    };
+    getEventDispatcher()->addEventListenerWithSceneGraphPriority(mouse, this);
+
     return true;
+}
+
+void DebugTools::updateCoordinates()
+{
+    if (!_mouseSeen) return;
+
+    Vec2 world = _camera->getViewOrigin() + _mouse;
+    _coordinates->setString("x " + to_string((int)world.x) + "  y " + to_string((int)world.y));
+    _coordinates->setVisible(true);
+
+    bool nearRight = _mouse.x > Config::DESIGN_W - Config::DEBUG_LABEL_FLIP_X;
+    _coordinates->setAnchorPoint(nearRight ? Vec2::ANCHOR_BOTTOM_RIGHT : Vec2::ANCHOR_BOTTOM_LEFT);
+    float offset = Config::DEBUG_LABEL_OFFSET;
+    _coordinates->setPosition(world + Vec2(nearRight ? -offset : offset, offset));
 }
 
 void DebugTools::update(float dt)
 {
+    updateCoordinates();
+
     if (_input->wasPressed(Key::Debug1)) togglePhysicsDraw();
     if (_input->wasPressed(Key::Debug2)) toggleFreeCamera();
     if (_player && _input->wasPressed(Key::Debug3)) _player->setGear(true, true);

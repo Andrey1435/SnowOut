@@ -74,6 +74,10 @@ namespace Config
     constexpr float CAMERA_LOOK_AHEAD_X = 200;
     constexpr float CAMERA_MOVE_THRESHOLD = 0.5;
     constexpr float DEBUG_CAMERA_SPEED = 1500;
+    constexpr float DEBUG_LABEL_FONT = 26;
+    constexpr float DEBUG_LABEL_OFFSET = 18;
+    constexpr float DEBUG_LABEL_FLIP_X = 260;
+    constexpr float DEBUG_LABEL_Z = 1000;
 
     constexpr float BG_FADE_TIME = 0.8;
     constexpr float BG_PARALLAX = 0.2;
@@ -121,6 +125,7 @@ namespace Config
     constexpr float TENT_SCALE = 0.8;
     constexpr float SNOW_PILE_SCALE = 0.8;
     constexpr int DECOR_Z = -10;
+    constexpr int DECOR_TINT = 190;
     constexpr int TUNNEL_Z = -5;
 
     constexpr float HUD_MARGIN = 32;

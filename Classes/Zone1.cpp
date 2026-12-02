@@ -11,24 +11,33 @@ void buildZone1(LevelContext& ctx)
 
     ctx.addPlatform(Vec2(0, 0), 6, PlatformType::Rock);
     ctx.addPlatform(Vec2(1728, 0), 1, PlatformType::Rock);
-    ctx.addPlatform(Vec2(1984, 0), 3, PlatformType::Ice);
-    ctx.addPlatform(Vec2(2752, 0), 13, PlatformType::Rock);
+    ctx.addPlatform(Vec2(1984, 0), 2, PlatformType::Ice);
+    ctx.addPlatform(Vec2(3072, 0), 12, PlatformType::Rock);
 
-    ctx.addPlatform(Vec2(900, floorTop), 1, PlatformType::Rock);
-    ctx.addPlatform(Vec2(1156, floorTop), 1, PlatformType::Rock);
+    ctx.addPlatform(Vec2(900, floorTop), 1, PlatformType::Rock);    
     ctx.addPlatform(Vec2(1156, floorTop + 64), 1, PlatformType::Rock);
 
-    ctx.addPlatform(Vec2(2816, floorTop), 1, PlatformType::Rock);
+    ctx.addPlatform(Vec2(1740, 330), 1, PlatformType::Rock);
 
-    ctx.addTunnel(Rect(3136, floorTop, 768, 160));
-    ctx.addPlatform(Vec2(3136, 224), 4, PlatformType::Rock);
-    ctx.addPlatform(Vec2(3904, floorTop), 1, PlatformType::Tunnel);
-    ctx.addPlatform(Vec2(3904, floorTop + 64), 1, PlatformType::Tunnel);
-    ctx.addPlatform(Vec2(3904, floorTop + 128), 1, PlatformType::Tunnel);
+    ctx.addBridge(Vec2(2496, floorTop), 6);
 
-    ctx.addPlatform(Vec2(4224, 404), 2, PlatformType::Rock);
-    ctx.addPlatform(Vec2(4800, 584), 2, PlatformType::Rock);
-    ctx.addPlatform(Vec2(5376, 764), 3, PlatformType::Rock);
+    ctx.addPlatform(Vec2(3136, floorTop), 1, PlatformType::Rock);
+
+    ctx.addTunnel(Rect(3456, floorTop, 768, 160));
+    ctx.addPlatform(Vec2(3456, 224), 4, PlatformType::Rock);
+    ctx.addPlatform(Vec2(4224, floorTop), 1, PlatformType::Tunnel);
+    ctx.addPlatform(Vec2(4224, floorTop + 64), 1, PlatformType::Tunnel);
+    ctx.addPlatform(Vec2(4224, floorTop + 128), 1, PlatformType::Tunnel);
+
+    ctx.addPlatform(Vec2(4544, 404), 2, PlatformType::Rock);
+    ctx.addPlatform(Vec2(5120, 584), 3, PlatformType::Rock);
+
+    ctx.addSpikes(Vec2(680, floorTop), 128);
+    ctx.addSpikes(Vec2(2200, floorTop), 128);
+    ctx.addSpikes(Vec2(4800, 468), 128);
+
+    ctx.addIcicle(Vec2(1860, 330));
+    ctx.addIcicle(Vec2(3960, 224));
 
     const float decorTop = floorTop - Config::DECOR_SINK;
     const float tentY = decorTop - Config::TENT_BOTTOM_PADDING * Config::TENT_SCALE;
@@ -39,8 +48,8 @@ void buildZone1(LevelContext& ctx)
     ctx.addDecor(Assets::TREE, Vec2(640, treeY), Config::TREE_SCALE);
     ctx.addDecor(Assets::SNOW_PILE, Vec2(520, pileY), Config::SNOW_PILE_SCALE);
     ctx.addDecor(Assets::TREE, Vec2(1850, treeY), Config::TREE_SCALE);
-    ctx.addDecor(Assets::TREE, Vec2(4500, treeY), Config::TREE_SCALE);
-    ctx.addDecor(Assets::SNOW_PILE, Vec2(5000, pileY), Config::SNOW_PILE_SCALE);
+    ctx.addDecor(Assets::TREE, Vec2(4800, treeY), Config::TREE_SCALE);
+    ctx.addDecor(Assets::SNOW_PILE, Vec2(5400, pileY), Config::SNOW_PILE_SCALE);
 
     ctx.addCampfire(Vec2(Config::FIRST_CAMPFIRE_X, floorTop));
     ctx.addDeathZone(Rect(-Config::DESIGN_W, -Config::DESIGN_H,
