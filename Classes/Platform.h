@@ -3,7 +3,7 @@
 
 #include "GameObject.h"
 
-enum class PlatformType { Rock, Ice };
+enum class PlatformType { Rock, Ice, Tunnel };
 
 class Platform : public GameObject
 {

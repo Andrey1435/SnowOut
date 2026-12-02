@@ -1,4 +1,5 @@
 #include "LevelContext.h"
+#include "Assets.h"
 #include "Campfire.h"
 #include "CollapsingBridge.h"
 #include "Config.h"
@@ -80,11 +81,33 @@ void LevelContext::addDeathZone(Rect area)
 
 Sprite* LevelContext::addDecor(const char* path, Vec2 position, float scale, int z)
 {
-    return nullptr;
+    if (!FileUtils::getInstance()->isFileExist(path)) return nullptr;
+
+    auto sprite = Sprite::create(path);
+    sprite->setAnchorPoint(Vec2::ANCHOR_MIDDLE_BOTTOM);
+    sprite->setPosition(position);
+    sprite->setScale(scale);
+    world->addChild(sprite, z);
+    return sprite;
 }
 
 void LevelContext::addTunnel(Rect area)
 {
+    if (FileUtils::getInstance()->isFileExist(Assets::TUNNEL_BG))
+    {
+        auto background = Sprite::create(Assets::TUNNEL_BG);
+        Texture2D::TexParams repeat = { GL_LINEAR, GL_LINEAR, GL_REPEAT, GL_REPEAT };
+        background->getTexture()->setTexParameters(repeat);
+        background->setTextureRect(Rect(0, 0, area.size.width, area.size.height));
+        background->setAnchorPoint(Vec2::ANCHOR_BOTTOM_LEFT);
+        background->setPosition(area.origin);
+        world->addChild(background, Config::TUNNEL_Z);
+        return;
+    }
+
+    auto dark = LayerColor::create(Color4B(18, 22, 30, 255), area.size.width, area.size.height);
+    dark->setPosition(area.origin);
+    world->addChild(dark, Config::TUNNEL_Z);
 }
 
 void LevelContext::resetAll()

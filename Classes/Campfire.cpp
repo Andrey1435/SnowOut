@@ -29,6 +29,7 @@ bool Campfire::init(Vec2 position, int index)
     if (sprite)
     {
         sprite->setAnchorPoint(Vec2::ANCHOR_MIDDLE_BOTTOM);
+        sprite->setPositionY(-Config::CAMPFIRE_SPRITE_BOTTOM_PADDING * Config::CAMPFIRE_SCALE - Config::DECOR_SINK);
         _visual = sprite;
     }
     else

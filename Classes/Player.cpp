@@ -7,6 +7,9 @@
 
 USING_NS_CC;
 
+static const float WALL_GAP = 0.5f;
+static const float WALL_PROBE_MARGIN = 8.0f;
+
 bool Player::init()
 {
     if (!Node::init()) return false;
@@ -75,6 +78,7 @@ void Player::updateMovement(float dt, const InputController& input, PhysicsWorld
     {
         velocity.x = targetSpeed;
     }
+    velocity.x = limitSpeedByWalls(velocity.x, dt, world);
     const Movement groundMovement = direction == 0 ? Movement::Idle
         : (_running ? Movement::Run : Movement::Walk);
     const auto movement = updateVerticalMovement(dt, input.wasPressed(Key::Up), support != 0,
@@ -83,6 +87,29 @@ void Player::updateMovement(float dt, const InputController& input, PhysicsWorld
 
     if (_sprite && direction != 0) _sprite->setFlippedX(direction < 0);
     setMovementAnimation(movement);
+}
+
+float Player::limitSpeedByWalls(float speed, float dt, PhysicsWorld& world) const
+{
+    if (speed == 0 || dt <= 0) return speed;
+
+    const float direction = speed > 0 ? 1 : -1;
+    const float reach = std::abs(speed) * dt + WALL_GAP;
+    const auto feet = getPosition();
+    const float edge = Config::PLAYER_BODY_W / 2;
+    float closest = reach;
+
+    for (const float height : {WALL_PROBE_MARGIN, Config::PLAYER_BODY_H / 2, Config::PLAYER_BODY_H - WALL_PROBE_MARGIN})
+    {
+        world.rayCast([&](PhysicsWorld&, const PhysicsRayCastInfo& hit, void*) {
+            const int surface = hit.shape->getCategoryBitmask() & (CAT_GROUND | CAT_ICE | CAT_WALL);
+            if (surface) closest = std::min(closest, hit.fraction * reach);
+            return true;
+        }, feet + Vec2(direction * edge, height), feet + Vec2(direction * (edge + reach), height), nullptr);
+    }
+
+    if (closest >= reach) return speed;
+    return direction * std::max(0.0f, closest - WALL_GAP) / dt;
 }
 
 int Player::groundCategory(PhysicsWorld& world) const

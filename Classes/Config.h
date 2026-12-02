@@ -113,6 +113,15 @@ namespace Config
     constexpr float CAR_SCALE = 0.5;
     constexpr float WHEEL_SCALE = 0.35;
     constexpr float TREE_SCALE = 0.6;
+    constexpr float DECOR_SINK = 3.5;
+    constexpr float TENT_BOTTOM_PADDING = 11;
+    constexpr float SNOW_PILE_BOTTOM_PADDING = 11;
+    constexpr float TREE_BOTTOM_PADDING = 6;
+    constexpr float CAMPFIRE_SPRITE_BOTTOM_PADDING = 8;
+    constexpr float TENT_SCALE = 0.8;
+    constexpr float SNOW_PILE_SCALE = 0.8;
+    constexpr int DECOR_Z = -10;
+    constexpr int TUNNEL_Z = -5;
 
     constexpr float HUD_MARGIN = 32;
     constexpr float HUD_GAP = 12;

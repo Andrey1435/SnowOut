@@ -32,6 +32,7 @@ private:
 
     bool init() override;
     int groundCategory(cocos2d::PhysicsWorld& world) const;
+    float limitSpeedByWalls(float speed, float dt, cocos2d::PhysicsWorld& world) const;
     const char* gearSet() const;
     Movement updateVerticalMovement(float dt, bool jumpPressed, bool hasSupport,
                                     cocos2d::Vec2& velocity, Movement groundMovement);
