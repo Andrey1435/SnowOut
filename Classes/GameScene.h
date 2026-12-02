@@ -30,6 +30,7 @@ private:
     enum class GameMode { OnFoot, Driving };
 
     void updateView(bool instant);
+    void updateWallInteraction();
     void setPaused(bool paused);
     Vec2 checkpointPosition() const;
     void killPlayer();

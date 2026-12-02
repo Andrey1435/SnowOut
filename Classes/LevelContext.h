@@ -47,6 +47,7 @@ public:
     Platform* addPlatform(Vec2 leftBottom, int tiles, PlatformType type);
     IceWall* addBreakableWall(Vec2 bottomCenter);
     IceWall* addClimbWall(Vec2 bottomCenter, int segments, int exitDir);
+    const IceWall* findClimbWall(const Rect& playerRect) const;
     Pickup* addPickup(PickupType type, Vec2 position);
     Campfire* addCampfire(Vec2 position);
     Icicle* addIcicle(Vec2 top);

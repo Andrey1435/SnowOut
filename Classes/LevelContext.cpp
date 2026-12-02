@@ -4,6 +4,7 @@
 #include "CollapsingBridge.h"
 #include "Config.h"
 #include "Icicle.h"
+#include "IceWall.h"
 #include "Platform.h"
 #include "Pickup.h"
 #include "Spikes.h"
@@ -20,11 +21,30 @@ Platform* LevelContext::addPlatform(Vec2 leftBottom, int tiles, PlatformType typ
 
 IceWall* LevelContext::addBreakableWall(Vec2 bottomCenter)
 {
-    return nullptr;
+    auto wall = IceWall::createBreakable(bottomCenter);
+    if (!wall) return nullptr;
+    world->addChild(wall);
+    iceWalls.push_back(wall);
+    return wall;
 }
 
 IceWall* LevelContext::addClimbWall(Vec2 bottomCenter, int segments, int exitDir)
 {
+    auto wall = IceWall::createClimbable(bottomCenter, segments, exitDir);
+    if (!wall) return nullptr;
+    world->addChild(wall);
+    iceWalls.push_back(wall);
+    return wall;
+}
+
+const IceWall* LevelContext::findClimbWall(const Rect& playerRect) const
+{
+    for (auto wall : iceWalls)
+    {
+        if (wall->isClimbable() && playerRect.getMinY() < wall->getTopY()
+            && wall->getWorldRect().intersectsRect(playerRect))
+            return wall;
+    }
     return nullptr;
 }
 

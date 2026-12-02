@@ -7,6 +7,8 @@
 #include "LevelBuilder.h"
 #include "HUD.h"
 #include "InputController.h"
+#include "IceWall.h"
+#include <algorithm>
 #include "MainMenuScene.h"
 #include "Player.h"
 #include "Pickup.h"
@@ -150,16 +152,57 @@ void GameScene::update(float dt)
         }
         else if (!_player->isDead())
         {
-            _player->updateMovement(dt, *_input, *getPhysicsWorld());
+            const auto climbWall = _level->findClimbWall(_player->getBodyRect());
+            _player->updateMovement(dt, *_input, *getPhysicsWorld(), climbWall);
             if (!_player->isDead()) _level->updateTriggers(_player->getBodyRect(), dt);
             _hud->setHealth(_player->healthRatio());
             _hud->setEnergy(_player->energyRatio());
         }
+        updateWallInteraction();
         _camera->update(dt);
         updateView(false);
         _hud->updateView(_camera->getViewOrigin());
     }
     _input->endFrame();
+}
+
+void GameScene::updateWallInteraction()
+{
+    IceWall* nearest = nullptr;
+    bool nearClimbWall = false;
+    if (_mode == GameMode::OnFoot && !_player->isDead())
+    {
+        const auto player = _player->getBodyRect();
+        nearClimbWall = _player->isClimbing() || _level->findClimbWall(player);
+        float closest = Config::INTERACT_DISTANCE * Config::INTERACT_DISTANCE;
+        for (auto wall : _level->iceWalls)
+        {
+            if (wall->isClimbable() || wall->isBroken()) continue;
+
+            const auto bounds = wall->getWorldRect();
+            const float dx = std::max({0.0f, bounds.getMinX() - player.getMaxX(),
+                                       player.getMinX() - bounds.getMaxX()});
+            const float dy = std::max({0.0f, bounds.getMinY() - player.getMaxY(),
+                                       player.getMinY() - bounds.getMaxY()});
+            const float distance = dx * dx + dy * dy;
+            if (distance <= closest)
+            {
+                closest = distance;
+                nearest = wall;
+            }
+        }
+    }
+
+    if (nearest && _player->hasAxe() && _input->wasPressed(Key::Action))
+    {
+        nearest->breakWall();
+        nearest = nullptr;
+    }
+
+    if (nearClimbWall)
+        _hud->setPrompt(_player->hasCrampons() ? Str::HINT_CLIMB : Str::HINT_NEED_CRAMPONS);
+    else
+        _hud->setPrompt(nearest ? (_player->hasAxe() ? Str::HINT_BREAK_WALL : Str::HINT_NEED_AXE) : "");
 }
 
 void GameScene::updateView(bool instant)

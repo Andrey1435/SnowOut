@@ -33,6 +33,7 @@ void buildZone1(LevelContext& ctx)
 
     ctx.addPlatform(Vec2(4544, 404), 2, PlatformType::Rock);
     ctx.addPlatform(Vec2(5120, 584), 3, PlatformType::Rock);
+    ctx.addBreakableWall(Vec2(5760, 584 + floorTop));
 
     ctx.addSpikes(Vec2(680, floorTop), 128);
     ctx.addSpikes(Vec2(2200, floorTop), 128);
