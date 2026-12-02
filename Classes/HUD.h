@@ -16,6 +16,8 @@ public:
     void setInCar(bool inCar);
     void setPausedView(bool paused);
     bool cancelConfirmation();
+    void openHint(const std::string& text);
+    bool closeHint();
     void setPrompt(const std::string& text);
     void showMessage(const std::string& text, float seconds);
     void updateView(cocos2d::Vec2 viewOrigin);
@@ -38,7 +40,9 @@ private:
     cocos2d::Node* _gameControls = nullptr;
     cocos2d::LayerColor* _pauseOverlay = nullptr;
     cocos2d::LayerColor* _confirmationOverlay = nullptr;
+    cocos2d::LayerColor* _hintOverlay = nullptr;
     cocos2d::Label* _hint = nullptr;
+    cocos2d::Label* _hintModalLabel = nullptr;
     std::string _prompt;
     bool _showingMessage = false;
     bool _restorePause = false;

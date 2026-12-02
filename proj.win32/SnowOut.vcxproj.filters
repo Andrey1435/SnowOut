@@ -33,6 +33,9 @@
     <ClCompile Include="..\Classes\Player.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\Pickup.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\PlayerAnimations.cpp">
       <Filter>src</Filter>
     </ClCompile>
@@ -69,7 +72,25 @@
     <ClCompile Include="..\Classes\HUD.cpp">
       <Filter>src</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\Campfire.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\SoundManager.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\Vehicle.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\SnowEffect.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\Spikes.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\Icicle.cpp">
+      <Filter>src</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\CollapsingBridge.cpp">
       <Filter>src</Filter>
     </ClCompile>
   </ItemGroup>
@@ -107,6 +128,9 @@
     <ClInclude Include="..\Classes\Player.h">
       <Filter>src</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\Pickup.h">
+      <Filter>src</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\PlayerAnimations.h">
       <Filter>src</Filter>
     </ClInclude>
@@ -134,7 +158,25 @@
     <ClInclude Include="..\Classes\HUD.h">
       <Filter>src</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\Campfire.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\SoundManager.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\Vehicle.h">
+      <Filter>src</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\SnowEffect.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\Spikes.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\Icicle.h">
+      <Filter>src</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\CollapsingBridge.h">
       <Filter>src</Filter>
     </ClInclude>
   </ItemGroup>

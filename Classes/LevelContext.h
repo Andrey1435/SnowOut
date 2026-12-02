@@ -1,6 +1,7 @@
 #ifndef LEVEL_CONTEXT_H
 #define LEVEL_CONTEXT_H
 
+#include <functional>
 #include <vector>
 #include "cocos2d.h"
 
@@ -36,6 +37,8 @@ public:
     vector<Rect> deathZones;
     vector<Rect> zoneBounds = vector<Rect>(4);
     Rect worldBounds;
+    Vec2 roadStart;
+    float roadEndX = 0.0f;
 
     Hangar* hangar = nullptr;
     RoadSection* road = nullptr;
@@ -54,7 +57,13 @@ public:
     void addTunnel(Rect area);
 
     void resetAll();
+    void updateTriggers(const Rect& playerRect, float dt);
+    Campfire* getCheckpoint(int index) const;
     int zoneAt(Vec2 point);
+
+    std::function<void()> onDeathZoneTouched;
+    std::function<void(Campfire*)> onCampfireTouched;
+    std::function<void(Pickup*)> onPickupTouched;
 };
 
 #endif

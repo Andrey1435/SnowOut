@@ -87,7 +87,7 @@
       </PrecompiledHeader>
       <WarningLevel>Level3</WarningLevel>
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
-      <DisableSpecificWarnings>4267;4251;4244;%(DisableSpecificWarnings)</DisableSpecificWarnings>
+      <DisableSpecificWarnings>4267;4251;4244;4305;%(DisableSpecificWarnings)</DisableSpecificWarnings>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
@@ -159,6 +159,7 @@ xcopy "$(ProjectDir)..\Resources" "$(OutDir)\Resources\" /D /E /I /F /Y
     <ClCompile Include="..\Classes\DebugTools.cpp" />
     <ClCompile Include="..\Classes\InputController.cpp" />
     <ClCompile Include="..\Classes\Player.cpp" />
+    <ClCompile Include="..\Classes\Pickup.cpp" />
     <ClCompile Include="..\Classes\PlayerAnimations.cpp" />
     <ClCompile Include="..\Classes\SaveSystem.cpp" />
     <ClCompile Include="..\Classes\LevelContext.cpp" />
@@ -171,7 +172,13 @@ xcopy "$(ProjectDir)..\Resources" "$(OutDir)\Resources\" /D /E /I /F /Y
     <ClCompile Include="..\Classes\CameraController.cpp" />
     <ClCompile Include="..\Classes\Background.cpp" />
     <ClCompile Include="..\Classes\SnowEffect.cpp" />
+    <ClCompile Include="..\Classes\Spikes.cpp" />
+    <ClCompile Include="..\Classes\Icicle.cpp" />
+    <ClCompile Include="..\Classes\CollapsingBridge.cpp" />
     <ClCompile Include="..\Classes\HUD.cpp" />
+    <ClCompile Include="..\Classes\Campfire.cpp" />
+    <ClCompile Include="..\Classes\SoundManager.cpp" />
+    <ClCompile Include="..\Classes\Vehicle.cpp" />
     <ClCompile Include="main.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -185,6 +192,7 @@ xcopy "$(ProjectDir)..\Resources" "$(OutDir)\Resources\" /D /E /I /F /Y
     <ClInclude Include="..\Classes\DebugTools.h" />
     <ClInclude Include="..\Classes\InputController.h" />
     <ClInclude Include="..\Classes\Player.h" />
+    <ClInclude Include="..\Classes\Pickup.h" />
     <ClInclude Include="..\Classes\PlayerAnimations.h" />
     <ClInclude Include="..\Classes\SaveSystem.h" />
     <ClInclude Include="..\Classes\LevelContext.h" />
@@ -194,7 +202,13 @@ xcopy "$(ProjectDir)..\Resources" "$(OutDir)\Resources\" /D /E /I /F /Y
     <ClInclude Include="..\Classes\CameraController.h" />
     <ClInclude Include="..\Classes\Background.h" />
     <ClInclude Include="..\Classes\SnowEffect.h" />
+    <ClInclude Include="..\Classes\Spikes.h" />
+    <ClInclude Include="..\Classes\Icicle.h" />
+    <ClInclude Include="..\Classes\CollapsingBridge.h" />
     <ClInclude Include="..\Classes\HUD.h" />
+    <ClInclude Include="..\Classes\Campfire.h" />
+    <ClInclude Include="..\Classes\SoundManager.h" />
+    <ClInclude Include="..\Classes\Vehicle.h" />
     <ClInclude Include="main.h" />
   </ItemGroup>
   <ItemGroup>

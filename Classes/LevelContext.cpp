@@ -1,5 +1,12 @@
 #include "LevelContext.h"
+#include "Assets.h"
+#include "Campfire.h"
+#include "CollapsingBridge.h"
+#include "Config.h"
+#include "Icicle.h"
 #include "Platform.h"
+#include "Pickup.h"
+#include "Spikes.h"
 
 USING_NS_CC;
 
@@ -23,44 +30,151 @@ IceWall* LevelContext::addClimbWall(Vec2 bottomCenter, int segments, int exitDir
 
 Pickup* LevelContext::addPickup(PickupType type, Vec2 position)
 {
-    return nullptr;
+    auto pickup = Pickup::create(type, position);
+    if (!pickup) return nullptr;
+    world->addChild(pickup);
+    pickups.push_back(pickup);
+    return pickup;
 }
 
 Campfire* LevelContext::addCampfire(Vec2 position)
 {
-    return nullptr;
+    auto campfire = Campfire::create(position, static_cast<int>(campfires.size()));
+    if (!campfire) return nullptr;
+
+    world->addChild(campfire);
+    campfires.push_back(campfire);
+    return campfire;
 }
 
 Icicle* LevelContext::addIcicle(Vec2 top)
 {
-    return nullptr;
+    float groundY = -Config::DESIGN_H;
+    for (auto platform : platforms)
+    {
+        Rect rect = platform->getWorldRect();
+        bool below = rect.getMaxY() <= top.y && rect.getMaxY() > groundY;
+        if (below && top.x >= rect.getMinX() && top.x <= rect.getMaxX()) groundY = rect.getMaxY();
+    }
+
+    auto icicle = Icicle::create(top, groundY);
+    world->addChild(icicle);
+    icicles.push_back(icicle);
+    return icicle;
 }
 
 Spikes* LevelContext::addSpikes(Vec2 leftBottom, float width)
 {
-    return nullptr;
+    auto spike = Spikes::create(leftBottom, width);
+    world->addChild(spike);
+    spikes.push_back(spike);
+    return spike;
 }
 
 CollapsingBridge* LevelContext::addBridge(Vec2 leftTop, int planks)
 {
-    return nullptr;
+    auto bridge = CollapsingBridge::create(leftTop, planks);
+    world->addChild(bridge);
+    bridges.push_back(bridge);
+    return bridge;
 }
 
 void LevelContext::addDeathZone(Rect area)
 {
+    deathZones.push_back(area);
 }
 
 Sprite* LevelContext::addDecor(const char* path, Vec2 position, float scale, int z)
 {
-    return nullptr;
+    if (!FileUtils::getInstance()->isFileExist(path)) return nullptr;
+
+    auto sprite = Sprite::create(path);
+    sprite->setAnchorPoint(Vec2::ANCHOR_MIDDLE_BOTTOM);
+    sprite->setPosition(position);
+    sprite->setScale(scale);
+    sprite->setColor(Color3B(Config::DECOR_TINT, Config::DECOR_TINT, Config::DECOR_TINT));
+    world->addChild(sprite, z);
+    return sprite;
 }
 
 void LevelContext::addTunnel(Rect area)
 {
+    if (FileUtils::getInstance()->isFileExist(Assets::TUNNEL_BG))
+    {
+        auto background = Sprite::create(Assets::TUNNEL_BG);
+        Texture2D::TexParams repeat = { GL_LINEAR, GL_LINEAR, GL_REPEAT, GL_REPEAT };
+        background->getTexture()->setTexParameters(repeat);
+        background->setTextureRect(Rect(0, 0, area.size.width, area.size.height));
+        background->setAnchorPoint(Vec2::ANCHOR_BOTTOM_LEFT);
+        background->setPosition(area.origin);
+        world->addChild(background, Config::TUNNEL_Z);
+        return;
+    }
+
+    auto dark = LayerColor::create(Color4B(18, 22, 30, 255), area.size.width, area.size.height);
+    dark->setPosition(area.origin);
+    world->addChild(dark, Config::TUNNEL_Z);
 }
 
 void LevelContext::resetAll()
 {
+    for (auto child : world->getChildren())
+    {
+        if (auto object = dynamic_cast<GameObject*>(child)) object->reset();
+    }
+}
+
+void LevelContext::updateTriggers(const Rect& playerRect, float dt)
+{
+    for (const auto& area : deathZones)
+    {
+        if (!area.intersectsRect(playerRect)) continue;
+
+        if (onDeathZoneTouched) onDeathZoneTouched();
+        return;
+    }
+
+    for (auto spike : spikes)
+    {
+        if (!spike->getWorldRect().intersectsRect(playerRect)) continue;
+
+        if (onDeathZoneTouched) onDeathZoneTouched();
+        return;
+    }
+
+    for (auto icicle : icicles)
+    {
+        icicle->update(dt, playerRect);
+        if (!icicle->isFalling() || !icicle->getHitRect().intersectsRect(playerRect)) continue;
+
+        if (onDeathZoneTouched) onDeathZoneTouched();
+        return;
+    }
+
+    Rect feetRect(playerRect.origin.x, playerRect.origin.y - Config::FEET_RECT_HALF_HEIGHT,
+                  playerRect.size.width, 2 * Config::FEET_RECT_HALF_HEIGHT);
+    for (auto bridge : bridges) bridge->update(dt, feetRect);
+
+    for (auto it = campfires.rbegin(); it != campfires.rend(); ++it)
+    {
+        if (!(*it)->getWorldRect().intersectsRect(playerRect)) continue;
+
+        if (onCampfireTouched) onCampfireTouched(*it);
+        break;
+    }
+
+    if (!onPickupTouched) return;
+    for (auto pickup : pickups)
+    {
+        if (!pickup->isCollected() && pickup->getWorldRect().intersectsRect(playerRect))
+            onPickupTouched(pickup);
+    }
+}
+
+Campfire* LevelContext::getCheckpoint(int index) const
+{
+    if (index < 0 || static_cast<size_t>(index) >= campfires.size()) return nullptr;
+    return campfires[index];
 }
 
 int LevelContext::zoneAt(Vec2 point)

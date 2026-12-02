@@ -7,6 +7,9 @@
 
 USING_NS_CC;
 
+static const float WALL_GAP = 0.5f;
+static const float WALL_PROBE_MARGIN = 8.0f;
+
 bool Player::init()
 {
     if (!Node::init()) return false;
@@ -24,6 +27,7 @@ bool Player::init()
         _sprite = Sprite::createWithSpriteFrame(frame);
         _sprite->setAnchorPoint(Vec2::ANCHOR_MIDDLE_BOTTOM);
         _sprite->setScale(Config::PLAYER_SCALE);
+        _sprite->setPositionY(-Config::PLAYER_SPRITE_BOTTOM_PADDING * Config::PLAYER_SCALE);
         addChild(_sprite);
     }
     else
@@ -40,6 +44,8 @@ bool Player::init()
 
 void Player::updateMovement(float dt, const InputController& input, PhysicsWorld& world)
 {
+    if (_dead || _inCar) return;
+
     const int direction = static_cast<int>(input.isDown(Key::Right))
                         - static_cast<int>(input.isDown(Key::Left));
     _running = direction != 0 && input.isDown(Key::Run)
@@ -72,14 +78,39 @@ void Player::updateMovement(float dt, const InputController& input, PhysicsWorld
     {
         velocity.x = targetSpeed;
     }
+    velocity.x = limitSpeedByWalls(velocity.x, dt, world);
     const Movement groundMovement = direction == 0 ? Movement::Idle
         : (_running ? Movement::Run : Movement::Walk);
     const auto movement = updateVerticalMovement(dt, input.wasPressed(Key::Up), support != 0,
                                                  velocity, groundMovement);
+    if (_dead) return;
     body->setVelocity(velocity);
 
     if (_sprite && direction != 0) _sprite->setFlippedX(direction < 0);
     setMovementAnimation(movement);
+}
+
+float Player::limitSpeedByWalls(float speed, float dt, PhysicsWorld& world) const
+{
+    if (speed == 0 || dt <= 0) return speed;
+
+    const float direction = speed > 0 ? 1 : -1;
+    const float reach = std::abs(speed) * dt + WALL_GAP;
+    const auto feet = getPosition();
+    const float edge = Config::PLAYER_BODY_W / 2;
+    float closest = reach;
+
+    for (const float height : {WALL_PROBE_MARGIN, Config::PLAYER_BODY_H / 2, Config::PLAYER_BODY_H - WALL_PROBE_MARGIN})
+    {
+        world.rayCast([&](PhysicsWorld&, const PhysicsRayCastInfo& hit, void*) {
+            const int surface = hit.shape->getCategoryBitmask() & (CAT_GROUND | CAT_ICE | CAT_WALL);
+            if (surface) closest = std::min(closest, hit.fraction * reach);
+            return true;
+        }, feet + Vec2(direction * edge, height), feet + Vec2(direction * (edge + reach), height), nullptr);
+    }
+
+    if (closest >= reach) return speed;
+    return direction * std::max(0.0f, closest - WALL_GAP) / dt;
 }
 
 int Player::groundCategory(PhysicsWorld& world) const
@@ -115,19 +146,24 @@ Player::Movement Player::updateVerticalMovement(float dt, bool jumpPressed, bool
 
     if (_grounded)
     {
+        const float landingY = getPositionY();
+        if (!wasGrounded && onLanded)
+        {
+            onLanded(_airPeakY - landingY);
+            if (_dead) return Movement::Idle;
+        }
+        _airPeakY = landingY;
+
         if (jumpPressed)
         {
             _grounded = false;
             velocity.y = Config::JUMP_SPEED;
-            _airPeakY = getPositionY();
             _poseTime = Config::JUMP_START_TIME;
             return Movement::JumpStart;
         }
 
         if (!wasGrounded)
             _poseTime = Config::LAND_TIME;
-        else
-            _airPeakY = getPositionY();
         return _poseTime > 0.0f ? Movement::Land : groundMovement;
     }
 
@@ -181,8 +217,8 @@ void Player::setMovementAnimation(Movement movement, bool refresh)
     switch (movement)
     {
     case Movement::JumpStart: pose = "jump_1"; break;
-    case Movement::Airborne: pose = "jump_2"; break;
-    case Movement::Falling: pose = "jump"; break;
+    case Movement::Airborne:
+    case Movement::Falling: pose = "jump_2"; break;
     case Movement::Land: pose = "jump_3"; break;
     default: break;
     }
@@ -193,4 +229,64 @@ void Player::setMovementAnimation(Movement movement, bool refresh)
     if (!frame && movement != Movement::Idle)
         frame = PlayerAnimations::frame(Assets::PLAYER_SET_BASE, "idle");
     if (frame) _sprite->setSpriteFrame(frame);
+}
+
+Rect Player::getBodyRect() const
+{
+    const auto position = getPosition();
+    return Rect(position.x - Config::PLAYER_BODY_W / 2, position.y,
+                Config::PLAYER_BODY_W, Config::PLAYER_BODY_H);
+}
+
+void Player::die()
+{
+    if (_dead || _inCar) return;
+
+    _dead = true;
+    _health = 0.0f;
+    getPhysicsBody()->setVelocity(Vec2::ZERO);
+    getPhysicsBody()->setEnabled(false);
+    setVisible(false);
+    setMovementAnimation(Movement::Idle);
+    if (onDied) onDied();
+}
+
+void Player::takeDamage(float amount)
+{
+    if (_dead || _inCar || !(amount > 0.0f)) return;
+
+    _health = std::max(0.0f, _health - amount);
+    if (_health == 0.0f) die();
+}
+
+void Player::healFull()
+{
+    if (!_dead) _health = Config::HEALTH_MAX;
+}
+
+void Player::respawnAt(Vec2 position)
+{
+    auto body = getPhysicsBody();
+    body->setVelocity(Vec2::ZERO);
+    body->resetForces();
+    body->setGravityEnable(true);
+    setPosition(position);
+    _grounded = false;
+    _running = false;
+    _poseTime = 0.0f;
+    _airPeakY = position.y;
+    _regenDelay = 0.0f;
+    _energy = Config::ENERGY_MAX;
+    _dead = false;
+    healFull();
+    setMovementAnimation(Movement::Idle, true);
+    setInCar(false);
+}
+
+void Player::setInCar(bool inCar)
+{
+    _inCar = inCar;
+    getPhysicsBody()->setVelocity(Vec2::ZERO);
+    getPhysicsBody()->setEnabled(!inCar && !_dead);
+    setVisible(!inCar && !_dead);
 }
