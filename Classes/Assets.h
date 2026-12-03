@@ -47,7 +47,7 @@ namespace Assets
         "res/Scene_4/bg_z4_mountains.png"
     };
 
-    constexpr const char* CAMPFIRE = "res/Scene_1/campfire.png";
+    constexpr const char* CAMPFIRE = "res/Environment/campfire.png";
     constexpr const char* TENT_WRECK = "res/Scene_1/tent_wreck.png";
     constexpr const char* BRIDGE_PLANK = "res/Scene_2/bridge_plank.png";
     constexpr const char* ICICLE = "res/Scene_2/icicle.png";
