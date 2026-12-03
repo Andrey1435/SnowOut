@@ -36,8 +36,8 @@ void buildZone1(LevelContext& ctx)
     ctx.addSpikes(Vec2(2200, floorTop), 128);
     ctx.addSpikes(Vec2(4800, 468), 128);
 
-    ctx.addIcicle(Vec2(1860, 330));
-    ctx.addIcicle(Vec2(3960, 224));
+    ctx.addIcicle(Vec2(1860, 350));
+    ctx.addIcicle(Vec2(3960, 244));
 
     const float decorTop = floorTop - Config::DECOR_SINK;
     const float tentY = decorTop - Config::TENT_BOTTOM_PADDING * Config::TENT_SCALE;
