@@ -8,6 +8,7 @@
 #include "Platform.h"
 #include "Pickup.h"
 #include "Spikes.h"
+#include "Wall.h"
 
 USING_NS_CC;
 
@@ -117,23 +118,30 @@ Sprite* LevelContext::addDecor(const char* path, Vec2 position, float scale, int
     return sprite;
 }
 
+Wall* LevelContext::addWall(Vec2 leftBottom, Size size, const char* texture, float spriteOffsetX)
+{
+    auto wall = Wall::create(leftBottom, size, texture, spriteOffsetX);
+    world->addChild(wall, Config::WALL_Z);
+    return wall;
+}
+
 void LevelContext::addTunnel(Rect area)
 {
-    if (FileUtils::getInstance()->isFileExist(Assets::TUNNEL_BG))
-    {
-        auto background = Sprite::create(Assets::TUNNEL_BG);
-        Texture2D::TexParams repeat = { GL_LINEAR, GL_LINEAR, GL_REPEAT, GL_REPEAT };
-        background->getTexture()->setTexParameters(repeat);
-        background->setTextureRect(Rect(0, 0, area.size.width, area.size.height));
-        background->setAnchorPoint(Vec2::ANCHOR_BOTTOM_LEFT);
-        background->setPosition(area.origin);
-        world->addChild(background, Config::TUNNEL_Z);
-        return;
-    }
-
     auto dark = LayerColor::create(Color4B(18, 22, 30, 255), area.size.width, area.size.height);
     dark->setPosition(area.origin);
-    world->addChild(dark, Config::TUNNEL_Z);
+    world->addChild(dark, Config::TUNNEL_Z - 1);
+
+    if (!FileUtils::getInstance()->isFileExist(Assets::CLIFF_WALL)) return;
+
+    auto background = Sprite::create(Assets::CLIFF_WALL);
+    Texture2D::TexParams repeat = { GL_LINEAR, GL_LINEAR, GL_REPEAT, GL_REPEAT };
+    background->getTexture()->setTexParameters(repeat);
+    background->setTextureRect(Rect(0, 0, area.size.width / Config::PLATFORM_SCALE, area.size.height / Config::PLATFORM_SCALE));
+    background->setScale(Config::PLATFORM_SCALE);
+    background->setAnchorPoint(Vec2::ANCHOR_BOTTOM_LEFT);
+    background->setPosition(area.origin);
+    background->setColor(Color3B(Config::TUNNEL_BG_TINT, Config::TUNNEL_BG_TINT, Config::TUNNEL_BG_TINT));
+    world->addChild(background, Config::TUNNEL_Z);
 }
 
 void LevelContext::resetAll()

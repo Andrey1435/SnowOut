@@ -139,6 +139,8 @@ namespace Config
     constexpr int DECOR_Z = -10;
     constexpr int DECOR_TINT = 190;
     constexpr int TUNNEL_Z = -5;
+    constexpr int TUNNEL_BG_TINT = 90;
+    constexpr int WALL_Z = -4;
 
     constexpr float HUD_MARGIN = 32;
     constexpr float HUD_GAP = 12;

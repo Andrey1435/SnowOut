@@ -174,6 +174,7 @@ xcopy "$(ProjectDir)..\Resources" "$(OutDir)\Resources\" /D /E /I /F /Y
     <ClCompile Include="..\Classes\Background.cpp" />
     <ClCompile Include="..\Classes\SnowEffect.cpp" />
     <ClCompile Include="..\Classes\Spikes.cpp" />
+    <ClCompile Include="..\Classes\Wall.cpp" />
     <ClCompile Include="..\Classes\Icicle.cpp" />
     <ClCompile Include="..\Classes\CollapsingBridge.cpp" />
     <ClCompile Include="..\Classes\HUD.cpp" />
@@ -205,6 +206,7 @@ xcopy "$(ProjectDir)..\Resources" "$(OutDir)\Resources\" /D /E /I /F /Y
     <ClInclude Include="..\Classes\Background.h" />
     <ClInclude Include="..\Classes\SnowEffect.h" />
     <ClInclude Include="..\Classes\Spikes.h" />
+    <ClInclude Include="..\Classes\Wall.h" />
     <ClInclude Include="..\Classes\Icicle.h" />
     <ClInclude Include="..\Classes\CollapsingBridge.h" />
     <ClInclude Include="..\Classes\HUD.h" />

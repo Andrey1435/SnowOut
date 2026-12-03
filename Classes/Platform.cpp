@@ -37,12 +37,7 @@ void Platform::addSprites()
 {
     const bool isIce = _type == PlatformType::Ice;
     const char* path = isIce ? Assets::PLATFORM_ICE : Assets::PLATFORM_ROCK;
-    float topPadding = isIce ? Config::ICE_SPRITE_TOP_PADDING : Config::ROCK_SPRITE_TOP_PADDING;
-    if (_type == PlatformType::Tunnel)
-    {
-        path = Assets::TUNNEL_WALL;
-        topPadding = 0;
-    }
+    const float topPadding = isIce ? Config::ICE_SPRITE_TOP_PADDING : Config::ROCK_SPRITE_TOP_PADDING;
     auto files = FileUtils::getInstance();
     const bool notify = files->isPopupNotify();
     files->setPopupNotify(false);

@@ -24,12 +24,11 @@ void buildZone1(LevelContext& ctx)
 
     ctx.addPlatform(Vec2(3136, floorTop), 1, PlatformType::Rock);
 
-    ctx.addTunnel(Rect(3456, floorTop, 768, 160));
+    ctx.addTunnel(Rect(3456, floorTop, 814, 224));
     ctx.addPickup(PickupType::Axe, Vec2(3700, floorTop + Config::ITEM_TRIGGER_SIZE / 2));
-    ctx.addPlatform(Vec2(3456, 224), 4, PlatformType::Rock);
-    ctx.addPlatform(Vec2(4224, floorTop), 1, PlatformType::Tunnel);
-    ctx.addPlatform(Vec2(4224, floorTop + 64), 1, PlatformType::Tunnel);
-    ctx.addPlatform(Vec2(4224, floorTop + 128), 1, PlatformType::Tunnel);
+    ctx.addPlatform(Vec2(3456, 234), 4, PlatformType::Rock);
+    ctx.addWall(Vec2(4264, floorTop), Size(108, 216), Assets::TUNNEL_WALL_RIGHT, -20);
+    ctx.addWall(Vec2(4372, floorTop), Size(108, 216), Assets::TUNNEL_WALL_LEFT, 0);
 
     ctx.addPlatform(Vec2(4544, 404), 2, PlatformType::Rock);
     ctx.addPlatform(Vec2(5120, 584), 3, PlatformType::Rock);

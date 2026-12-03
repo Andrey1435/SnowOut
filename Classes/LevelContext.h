@@ -15,6 +15,7 @@ class Campfire;
 class Icicle;
 class Spikes;
 class CollapsingBridge;
+class Wall;
 class Hangar;
 class RoadSection;
 class WeatherStation;
@@ -55,6 +56,7 @@ public:
     CollapsingBridge* addBridge(Vec2 leftTop, int planks);
     void addDeathZone(Rect area);
     Sprite* addDecor(const char* path, Vec2 position, float scale, int z = -10);
+    Wall* addWall(Vec2 leftBottom, Size size, const char* texture, float spriteOffsetX);
     void addTunnel(Rect area);
 
     void resetAll();

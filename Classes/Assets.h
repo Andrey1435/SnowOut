@@ -25,8 +25,9 @@ namespace Assets
     constexpr const char* TREE = "res/Environment/tree.png";
     constexpr const char* SNOW_PILE = "res/Environment/snow_pile.png";
     constexpr const char* SPIKES = "res/Environment/spikes.png";
-    constexpr const char* TUNNEL_BG = "res/Environment/tunnel_bg.png";
-    constexpr const char* TUNNEL_WALL = "res/Environment/tunnel_wall.png";
+    constexpr const char* CLIFF_WALL = "res/Environment/cliff_wall.png";
+    constexpr const char* TUNNEL_WALL_LEFT = "res/Environment/tunnel_wall_left.png";
+    constexpr const char* TUNNEL_WALL_RIGHT = "res/Environment/tunnel_wall_right.png";
 
     constexpr const char* ITEM_AXE = "res/Items/item_axe.png";
     constexpr const char* ITEM_CRAMPONS = "res/Items/item_crampons.png";
