@@ -14,6 +14,7 @@ class HUD;
 class InputController;
 class LevelContext;
 class Player;
+class Pickup;
 class SnowEffect;
 class Vehicle;
 
@@ -29,13 +30,15 @@ private:
     enum class GameMode { OnFoot, Driving };
 
     void updateView(bool instant);
+    void updateWallInteraction();
     void setPaused(bool paused);
     Vec2 checkpointPosition() const;
     void killPlayer();
     void respawn();
     void onRestartPressed();
     void onCheckpointTouched(Campfire* campfire);
-    void saveProgress() const;
+    void onPickupTouched(Pickup* pickup);
+    void saveProgress(const char* message) const;
     void startDrivingAtRoadStart();
 
     Node* _world = nullptr;

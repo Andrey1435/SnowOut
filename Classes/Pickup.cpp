@@ -1,0 +1,73 @@
+#include "Pickup.h"
+#include "Assets.h"
+#include "Config.h"
+#include <set>
+
+Pickup* Pickup::create(PickupType type, Vec2 position)
+{
+    auto pickup = new Pickup();
+    if (pickup->init(type, position))
+    {
+        pickup->autorelease();
+        return pickup;
+    }
+    delete pickup;
+    return nullptr;
+}
+
+bool Pickup::init(PickupType type, Vec2 position)
+{
+    if (!GameObject::init()) return false;
+
+    _type = type;
+    setPosition(position);
+    const char* path = Assets::ITEM_AXE;
+    switch (_type)
+    {
+    case PickupType::Axe: break;
+    case PickupType::Crampons: path = Assets::ITEM_CRAMPONS; break;
+    case PickupType::Fuel: path = Assets::ITEM_FUEL; break;
+    }
+
+    auto sprite = FileUtils::getInstance()->isFileExist(path) ? Sprite::create(path) : nullptr;
+    if (sprite)
+    {
+        sprite->setScale(Config::ITEM_SCALE);
+        _visual = sprite;
+    }
+    else
+    {
+        static std::set<PickupType> missing;
+        if (missing.insert(_type).second) CCLOG("Pickup sprite unavailable: %s", path);
+        auto marker = DrawNode::create();
+        marker->drawSolidCircle(Vec2::ZERO, Config::ITEM_TRIGGER_SIZE / 4, 0, 16, Color4F::YELLOW);
+        _visual = marker;
+    }
+    addChild(_visual);
+
+    _visual->runAction(RepeatForever::create(Sequence::create(
+        MoveBy::create(Config::ITEM_BOB_TIME, Vec2(0, Config::ITEM_BOB_HEIGHT)),
+        MoveBy::create(Config::ITEM_BOB_TIME, Vec2(0, -Config::ITEM_BOB_HEIGHT)), nullptr)));
+    return true;
+}
+
+Rect Pickup::getWorldRect() const
+{
+    const float half = Config::ITEM_TRIGGER_SIZE / 2;
+    return Rect(getPositionX() - half, getPositionY() - half,
+                Config::ITEM_TRIGGER_SIZE, Config::ITEM_TRIGGER_SIZE);
+}
+
+void Pickup::collect(bool animate)
+{
+    if (_collected) return;
+    _collected = true;
+    _visual->stopAllActions();
+    if (!animate)
+    {
+        setVisible(false);
+        return;
+    }
+    _visual->runAction(Sequence::create(
+        ScaleTo::create(Config::ITEM_COLLECT_TIME, 0.0f), Hide::create(), nullptr));
+}

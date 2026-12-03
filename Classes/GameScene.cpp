@@ -7,8 +7,11 @@
 #include "LevelBuilder.h"
 #include "HUD.h"
 #include "InputController.h"
+#include "IceWall.h"
+#include <algorithm>
 #include "MainMenuScene.h"
 #include "Player.h"
+#include "Pickup.h"
 #include "PlayerAnimations.h"
 #include "SnowEffect.h"
 #include "Strings.h"
@@ -72,7 +75,7 @@ bool GameScene::init(const SaveData& save)
     PlayerAnimations::preload();
     _player = Player::create();
     if (!_player) return false;
-    _player->setPosition(checkpointPosition());
+    _player->respawnAt(checkpointPosition());
     if (save.exists) _player->setGear(save.hasAxe, save.hasCrampons);
     _world->addChild(_player);
     _camera->setTarget(_player);
@@ -94,6 +97,11 @@ bool GameScene::init(const SaveData& save)
     };
     _level->onDeathZoneTouched = [this]() { killPlayer(); };
     _level->onCampfireTouched = [this](Campfire* campfire) { onCheckpointTouched(campfire); };
+    _level->onPickupTouched = [this](Pickup* pickup) { onPickupTouched(pickup); };
+    _player->onLanded = [this](float fallHeight) {
+        if (fallHeight > Config::SAFE_FALL_HEIGHT)
+            _player->takeDamage((fallHeight - Config::SAFE_FALL_HEIGHT) * Config::FALL_DAMAGE_PER_PX);
+    };
     _player->onDied = [this]() {
         _hud->setHealth(_player->healthRatio());
         _world->scheduleOnce([this](float) { respawn(); }, Config::RESPAWN_DELAY, RESPAWN_KEY);
@@ -144,16 +152,57 @@ void GameScene::update(float dt)
         }
         else if (!_player->isDead())
         {
-            _player->updateMovement(dt, *_input, *getPhysicsWorld());
-            _level->updateTriggers(_player->getBodyRect(), dt);
+            const auto climbWall = _level->findClimbWall(_player->getBodyRect());
+            _player->updateMovement(dt, *_input, *getPhysicsWorld(), climbWall);
+            if (!_player->isDead()) _level->updateTriggers(_player->getBodyRect(), dt);
             _hud->setHealth(_player->healthRatio());
             _hud->setEnergy(_player->energyRatio());
         }
+        updateWallInteraction();
         _camera->update(dt);
         updateView(false);
         _hud->updateView(_camera->getViewOrigin());
     }
     _input->endFrame();
+}
+
+void GameScene::updateWallInteraction()
+{
+    IceWall* nearest = nullptr;
+    bool nearClimbWall = false;
+    if (_mode == GameMode::OnFoot && !_player->isDead())
+    {
+        const auto player = _player->getBodyRect();
+        nearClimbWall = _player->isClimbing() || _level->findClimbWall(player);
+        float closest = Config::INTERACT_DISTANCE * Config::INTERACT_DISTANCE;
+        for (auto wall : _level->iceWalls)
+        {
+            if (wall->isClimbable() || wall->isBroken()) continue;
+
+            const auto bounds = wall->getWorldRect();
+            const float dx = std::max({0.0f, bounds.getMinX() - player.getMaxX(),
+                                       player.getMinX() - bounds.getMaxX()});
+            const float dy = std::max({0.0f, bounds.getMinY() - player.getMaxY(),
+                                       player.getMinY() - bounds.getMaxY()});
+            const float distance = dx * dx + dy * dy;
+            if (distance <= closest)
+            {
+                closest = distance;
+                nearest = wall;
+            }
+        }
+    }
+
+    if (nearest && _player->hasAxe() && _input->wasPressed(Key::Action))
+    {
+        nearest->breakWall();
+        nearest = nullptr;
+    }
+
+    if (nearClimbWall)
+        _hud->setPrompt(_player->hasCrampons() ? Str::HINT_CLIMB : Str::HINT_NEED_CRAMPONS);
+    else
+        _hud->setPrompt(nearest ? (_player->hasAxe() ? Str::HINT_BREAK_WALL : Str::HINT_NEED_AXE) : "");
 }
 
 void GameScene::updateView(bool instant)
@@ -231,10 +280,21 @@ void GameScene::onCheckpointTouched(Campfire* campfire)
     _activeCheckpoint = campfire->getIndex();
     campfire->activate();
     _player->healFull();
-    saveProgress();
+    saveProgress(Str::PROGRESS_SAVED);
 }
 
-void GameScene::saveProgress() const
+void GameScene::onPickupTouched(Pickup* pickup)
+{
+    const auto type = pickup->getType();
+    if (type == PickupType::Fuel) return;
+
+    const bool isAxe = type == PickupType::Axe;
+    pickup->collect();
+    _player->setGear(isAxe || _player->hasAxe(), !isAxe || _player->hasCrampons());
+    saveProgress(isAxe ? Str::FOUND_AXE : Str::FOUND_CRAMPONS);
+}
+
+void GameScene::saveProgress(const char* message) const
 {
     SaveData save;
     save.exists = true;
@@ -245,7 +305,7 @@ void GameScene::saveProgress() const
     const auto stored = SaveSystem::load();
     const bool saved = stored.exists && stored.checkpoint == save.checkpoint
         && stored.hasAxe == save.hasAxe && stored.hasCrampons == save.hasCrampons;
-    _hud->showMessage(saved ? Str::PROGRESS_SAVED : Str::SAVE_FAILED, Config::HUD_MESSAGE_TIME);
+    _hud->showMessage(saved ? message : Str::SAVE_FAILED, Config::HUD_MESSAGE_TIME);
 }
 
 void GameScene::startDrivingAtRoadStart()
