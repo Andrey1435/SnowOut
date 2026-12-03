@@ -18,7 +18,7 @@ namespace Config
     constexpr float PLAYER_SCALE = 0.45;
     constexpr float PLAYER_SPRITE_BOTTOM_PADDING = 22.0f;
     constexpr float PLAYER_BODY_W = 60;
-    constexpr float PLAYER_BODY_H = 150;
+    constexpr float PLAYER_BODY_H = 130;
     constexpr float PLAYER_START_X = 200;
     constexpr float PLAYER_START_Y = 120;
     constexpr float PLAYER_WALK_FRAME_TIME = 0.09f;
@@ -27,8 +27,8 @@ namespace Config
     constexpr float WALK_SPEED = 300;
     constexpr float RUN_SPEED = 430;
     constexpr float JUMP_SPEED = 950;
-    constexpr float JUMP_START_TIME = 0.08f;
-    constexpr float LAND_TIME = 0.12f;
+    constexpr float JUMP_START_TIME = 0.04f;
+    constexpr float LAND_TIME = 0.04f;
     constexpr float GROUND_PROBE_START = 2.0f;
     constexpr float GROUND_PROBE_DEPTH = 8.0f;
     constexpr float GROUNDED_VERTICAL_SPEED = 1.0f;
@@ -39,6 +39,9 @@ namespace Config
     constexpr float CLIMB_SPEED = 220;
     constexpr float CLIMB_TOP_PUSH_Y = 600;
     constexpr float CLIMB_TOP_PUSH_X = 250;
+    constexpr float CLIMB_TOP_MARGIN = 20.0f;
+    constexpr float CLIMB_SWAY_ANGLE = 3.0f;
+    constexpr float CLIMB_SWAY_PER_PX = 0.04f;
 
     constexpr float HEALTH_MAX = 100;
     constexpr float SAFE_FALL_HEIGHT = 400;
@@ -110,9 +113,18 @@ namespace Config
     constexpr float SPIKES_HIT_HEIGHT_RATIO = 0.7;
     constexpr float SPIKES_HIT_INSET_X = 6;
     constexpr float ICE_WALL_SCALE = 0.6;
+    constexpr float ICE_WALL_WIDTH = 192 * ICE_WALL_SCALE;
+    constexpr float ICE_WALL_HEIGHT = 384 * ICE_WALL_SCALE;
+    constexpr float ICE_WALL_SHAKE_TIME = 0.04f;
+    constexpr float ICE_WALL_SHAKE_ANGLE = 4.0f;
+    constexpr float ICE_WALL_FADE_TIME = 0.18f;
     constexpr float ICICLE_SCALE = 0.6;
     constexpr float PLANK_SCALE = 0.6;
     constexpr float ITEM_SCALE = 0.5;
+    constexpr float ITEM_TRIGGER_SIZE = 64.0f;
+    constexpr float ITEM_BOB_HEIGHT = 8.0f;
+    constexpr float ITEM_BOB_TIME = 0.6f;
+    constexpr float ITEM_COLLECT_TIME = 0.15f;
     constexpr float CAMPFIRE_SCALE = 0.8;
     constexpr float CAR_SCALE = 0.5;
     constexpr float WHEEL_SCALE = 0.35;

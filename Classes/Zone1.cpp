@@ -2,6 +2,7 @@
 #include "Assets.h"
 #include "Config.h"
 #include "Platform.h"
+#include "Pickup.h"
 
 void buildZone1(LevelContext& ctx)
 {
@@ -24,6 +25,7 @@ void buildZone1(LevelContext& ctx)
     ctx.addPlatform(Vec2(3136, floorTop), 1, PlatformType::Rock);
 
     ctx.addTunnel(Rect(3456, floorTop, 768, 160));
+    ctx.addPickup(PickupType::Axe, Vec2(3700, floorTop + Config::ITEM_TRIGGER_SIZE / 2));
     ctx.addPlatform(Vec2(3456, 224), 4, PlatformType::Rock);
     ctx.addPlatform(Vec2(4224, floorTop), 1, PlatformType::Tunnel);
     ctx.addPlatform(Vec2(4224, floorTop + 64), 1, PlatformType::Tunnel);

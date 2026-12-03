@@ -6,16 +6,19 @@
 #include <functional>
 
 class InputController;
+class IceWall;
 
 class Player : public cocos2d::Node
 {
 public:
     CREATE_FUNC(Player);
-    void updateMovement(float dt, const InputController& input, cocos2d::PhysicsWorld& world);
+    void updateMovement(float dt, const InputController& input, cocos2d::PhysicsWorld& world,
+                        const IceWall* climbWall);
     float energyRatio() const;
     void setGear(bool axe, bool crampons);
     bool hasAxe() const { return _hasAxe; }
     bool hasCrampons() const { return _hasCrampons; }
+    bool isClimbing() const { return _climbWall != nullptr; }
     bool isDead() const { return _dead; }
     float healthRatio() const { return _health / Config::HEALTH_MAX; }
     cocos2d::Rect getBodyRect() const;
@@ -26,11 +29,14 @@ public:
     void setInCar(bool inCar);
 
     std::function<void()> onDied;
+    std::function<void(float)> onLanded;
 
 private:
-    enum class Movement { Idle, Walk, Run, JumpStart, Airborne, Falling, Land };
+    enum class Movement { Idle, Walk, Run, JumpStart, Airborne, Falling, Land, Climb };
 
     bool init() override;
+    bool updateClimb(float dt, const InputController& input, int direction, const IceWall* nearbyWall);
+    void stopClimbing();
     int groundCategory(cocos2d::PhysicsWorld& world) const;
     float limitSpeedByWalls(float speed, float dt, cocos2d::PhysicsWorld& world) const;
     const char* gearSet() const;
@@ -44,6 +50,9 @@ private:
     bool _grounded = false;
     bool _hasAxe = false;
     bool _hasCrampons = false;
+    const IceWall* _climbWall = nullptr;
+    bool _climbNeedsRelease = false;
+    float _climbExitSpeed = 0.0f;
     float _poseTime = 0.0f;
     float _airPeakY = 0.0f;
     float _energy = Config::ENERGY_MAX;

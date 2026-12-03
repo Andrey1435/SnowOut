@@ -1,6 +1,7 @@
 #include "Player.h"
 #include "Assets.h"
 #include "InputController.h"
+#include "IceWall.h"
 #include <algorithm>
 #include <cmath>
 #include "PlayerAnimations.h"
@@ -42,13 +43,15 @@ bool Player::init()
     return true;
 }
 
-void Player::updateMovement(float dt, const InputController& input, PhysicsWorld& world)
+void Player::updateMovement(float dt, const InputController& input, PhysicsWorld& world,
+                            const IceWall* climbWall)
 {
     if (_dead || _inCar) return;
 
     const int direction = static_cast<int>(input.isDown(Key::Right))
                         - static_cast<int>(input.isDown(Key::Left));
-    _running = direction != 0 && input.isDown(Key::Run)
+    const bool climbing = updateClimb(dt, input, direction, climbWall);
+    _running = !climbing && direction != 0 && input.isDown(Key::Run)
         && (_running ? _energy > 0.0f : _energy >= Config::ENERGY_MIN_TO_RUN);
 
     if (_running)
@@ -64,6 +67,8 @@ void Player::updateMovement(float dt, const InputController& input, PhysicsWorld
         _energy = std::min(Config::ENERGY_MAX, _energy + Config::ENERGY_REGEN * (dt - waiting));
     }
 
+    if (climbing) return;
+
     auto body = getPhysicsBody();
     auto velocity = body->getVelocity();
     const int support = std::abs(velocity.y) <= Config::GROUNDED_VERTICAL_SPEED
@@ -78,15 +83,78 @@ void Player::updateMovement(float dt, const InputController& input, PhysicsWorld
     {
         velocity.x = targetSpeed;
     }
+    if (direction != 0 || velocity.y <= 0.0f) _climbExitSpeed = 0.0f;
+    if (_climbExitSpeed != 0.0f) velocity.x = _climbExitSpeed;
     velocity.x = limitSpeedByWalls(velocity.x, dt, world);
     const Movement groundMovement = direction == 0 ? Movement::Idle
         : (_running ? Movement::Run : Movement::Walk);
     const auto movement = updateVerticalMovement(dt, input.wasPressed(Key::Up), support != 0,
                                                  velocity, groundMovement);
+    if (_dead) return;
     body->setVelocity(velocity);
 
     if (_sprite && direction != 0) _sprite->setFlippedX(direction < 0);
     setMovementAnimation(movement);
+}
+
+bool Player::updateClimb(float dt, const InputController& input, int direction,
+                         const IceWall* nearbyWall)
+{
+    const bool up = input.isDown(Key::Up);
+    if (!up) _climbNeedsRelease = false;
+
+    auto body = getPhysicsBody();
+    if (!_climbWall)
+    {
+        if (!_hasCrampons || !nearbyWall || !up || direction != 0 || _climbNeedsRelease
+            || _climbExitSpeed != 0.0f)
+            return false;
+        _climbWall = nearbyWall;
+        _grounded = false;
+        _running = false;
+        body->setGravityEnable(false);
+    }
+
+    const int vertical = static_cast<int>(up) - static_cast<int>(input.isDown(Key::Down));
+    const float y = getPositionY();
+    const bool atTop = vertical > 0 && y >= _climbWall->getTopY() - Config::CLIMB_TOP_MARGIN;
+    const float bottom = _climbWall->getPositionY();
+    if (direction != 0 || atTop || (vertical < 0 && y <= bottom))
+    {
+        const int exitDir = _climbWall->getExitDir();
+        stopClimbing();
+        _climbNeedsRelease = up;
+        if (atTop && direction == 0)
+        {
+            _climbExitSpeed = exitDir * Config::CLIMB_TOP_PUSH_X;
+            body->setVelocity(Vec2(0, Config::CLIMB_TOP_PUSH_Y));
+            if (_sprite) _sprite->setFlippedX(exitDir < 0);
+            setMovementAnimation(Movement::Airborne);
+            return true;
+        }
+        body->setVelocity(Vec2(direction * Config::CLIMB_TOP_PUSH_X, 0));
+        setMovementAnimation(Movement::Falling);
+        return true;
+    }
+
+    float speed = vertical * Config::CLIMB_SPEED;
+    if (speed < 0.0f && dt > 0.0f)
+        speed = std::max(speed, (bottom - y) / dt);
+    body->setVelocity(Vec2(0, speed));
+    setMovementAnimation(Movement::Climb);
+    if (_sprite)
+        _sprite->setRotation(speed == 0.0f ? 0.0f
+            : std::sin(y * Config::CLIMB_SWAY_PER_PX) * Config::CLIMB_SWAY_ANGLE);
+    return true;
+}
+
+void Player::stopClimbing()
+{
+    _climbWall = nullptr;
+    _climbNeedsRelease = false;
+    _climbExitSpeed = 0.0f;
+    _airPeakY = getPositionY();
+    getPhysicsBody()->setGravityEnable(true);
 }
 
 float Player::limitSpeedByWalls(float speed, float dt, PhysicsWorld& world) const
@@ -145,19 +213,24 @@ Player::Movement Player::updateVerticalMovement(float dt, bool jumpPressed, bool
 
     if (_grounded)
     {
+        const float landingY = getPositionY();
+        if (!wasGrounded && onLanded)
+        {
+            onLanded(_airPeakY - landingY);
+            if (_dead) return Movement::Idle;
+        }
+        _airPeakY = landingY;
+
         if (jumpPressed)
         {
             _grounded = false;
             velocity.y = Config::JUMP_SPEED;
-            _airPeakY = getPositionY();
             _poseTime = Config::JUMP_START_TIME;
             return Movement::JumpStart;
         }
 
         if (!wasGrounded)
             _poseTime = Config::LAND_TIME;
-        else
-            _airPeakY = getPositionY();
         return _poseTime > 0.0f ? Movement::Land : groundMovement;
     }
 
@@ -192,6 +265,7 @@ void Player::setMovementAnimation(Movement movement, bool refresh)
     _movement = movement;
     if (!_sprite) return;
     _sprite->stopAllActions();
+    _sprite->setRotation(0.0f);
     const char* set = gearSet();
 
     if (movement == Movement::Walk || movement == Movement::Run)
@@ -214,6 +288,7 @@ void Player::setMovementAnimation(Movement movement, bool refresh)
     case Movement::Airborne:
     case Movement::Falling: pose = "jump_2"; break;
     case Movement::Land: pose = "jump_3"; break;
+    case Movement::Climb: pose = "climb"; break;
     default: break;
     }
 
@@ -236,6 +311,7 @@ void Player::die()
 {
     if (_dead || _inCar) return;
 
+    stopClimbing();
     _dead = true;
     _health = 0.0f;
     getPhysicsBody()->setVelocity(Vec2::ZERO);
@@ -263,7 +339,7 @@ void Player::respawnAt(Vec2 position)
     auto body = getPhysicsBody();
     body->setVelocity(Vec2::ZERO);
     body->resetForces();
-    body->setGravityEnable(true);
+    stopClimbing();
     setPosition(position);
     _grounded = false;
     _running = false;
@@ -279,6 +355,7 @@ void Player::respawnAt(Vec2 position)
 
 void Player::setInCar(bool inCar)
 {
+    if (inCar) stopClimbing();
     _inCar = inCar;
     getPhysicsBody()->setVelocity(Vec2::ZERO);
     getPhysicsBody()->setEnabled(!inCar && !_dead);
