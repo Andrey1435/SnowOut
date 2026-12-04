@@ -75,7 +75,9 @@ bool GameScene::init(const SaveData& save)
 
     if (save.exists)
     {
-        if (auto campfire = _level->getCheckpoint(save.checkpoint))
+        auto campfire = _level->getCheckpoint(save.checkpoint);
+        if (!campfire) campfire = _level->getCheckpoint(0);
+        if (campfire)
         {
             _activeCheckpoint = campfire->getIndex();
             campfire->activate();
