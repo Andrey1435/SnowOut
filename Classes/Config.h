@@ -179,6 +179,7 @@ namespace Config
     constexpr float HANGAR_CAR_X = -540.0f, HANGAR_GATE_X = -220.0f;
     constexpr float HANGAR_FUEL_OFFSET_X = -220.0f;
     constexpr float HANGAR_BUILDING_W = 800.0f, HANGAR_BUILDING_H = 450.0f;
+    constexpr float HANGAR_BUILDING_BOTTOM_PADDING = 34.0f;
     constexpr float HANGAR_GATE_W = 160.0f, HANGAR_GATE_H = 320.0f;
     constexpr float GATE_SMASH_TIME = 0.45f, GATE_SMASH_ANGLE = 75.0f;
     constexpr float GATE_SMASH_X = 280.0f, GATE_SMASH_Y = 180.0f;
