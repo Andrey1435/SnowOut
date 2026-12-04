@@ -12,6 +12,7 @@ void buildZone2(LevelContext& ctx)
     const float tileWidth = Config::PLATFORM_TILE_W;
     const float tileHeight = Config::PLATFORM_TILE_H;
     const float plankWidth = 160 * Config::PLANK_SCALE;
+    const float icicleMountOverlap = 11;
 
     const Rect zone1Exit = ctx.platforms.back()->getWorldRect();
     const float entryX = zone1Exit.getMaxX();
@@ -40,7 +41,7 @@ void buildZone2(LevelContext& ctx)
     ctx.addTunnel(Rect(tunnelX, surfaceY, tunnelRoofTiles * tileWidth, tunnelHeight));
     ctx.addPlatform(Vec2(tunnelX, surfaceY + tunnelHeight), tunnelRoofTiles, PlatformType::Rock);
     ctx.addPickup(PickupType::Crampons, Vec2(tunnelX + 220, surfaceY + Config::ITEM_TRIGGER_SIZE / 2));
-    ctx.addIcicle(Vec2(tunnelBankX + 1100, surfaceY + 270));
+    ctx.addIcicle(Vec2(tunnelX + 420, surfaceY + tunnelHeight + icicleMountOverlap));
 
     const int secondBridgePlanks = 4;
     const float secondGapX = tunnelBankX + tunnelBankTiles * tileWidth;
@@ -50,7 +51,9 @@ void buildZone2(LevelContext& ctx)
     const float rockBankX = iceBankX + 2 * tileWidth;
     ctx.addPlatform(Vec2(iceBankX, floorY), 2, PlatformType::Ice);
     ctx.addPlatform(Vec2(rockBankX, floorY), 2, PlatformType::Rock);
-    ctx.addIcicle(Vec2(iceBankX + 190, surfaceY + 280));
+    const float iceOverhangY = surfaceY + 280;
+    ctx.addPlatform(Vec2(iceBankX + 64, iceOverhangY), 1, PlatformType::Rock);
+    ctx.addIcicle(Vec2(iceBankX + 190, iceOverhangY + icicleMountOverlap));
     ctx.addSpikes(Vec2(rockBankX + 36, surfaceY), 76);
     ctx.addBreakableWall(Vec2(rockBankX + 325, surfaceY));
 
