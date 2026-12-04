@@ -26,20 +26,21 @@ bool RoadObstacle::init(ObstacleType type, int lane, Vec2 position)
     if (auto sprite = FileUtils::getInstance()->isFileExist(path) ? Sprite::create(path) : nullptr)
     {
         sprite->setAnchorPoint(Vec2::ANCHOR_MIDDLE_BOTTOM);
-        sprite->setScale(isIceWall() ? Config::ICE_WALL_SCALE : Config::TREE_SCALE);
-        if (!isIceWall()) sprite->setPositionY(-Config::TREE_BOTTOM_PADDING * Config::TREE_SCALE);
+        sprite->setScaleX(getHitRect().size.width / sprite->getContentSize().width);
+        sprite->setScaleY(Config::ROAD_OBSTACLE_VISUAL_H / sprite->getContentSize().height);
         _visual = sprite;
     }
     else
     {
-        const auto size = getHitRect().size;
+        const float width = getHitRect().size.width;
+        const float height = Config::ROAD_OBSTACLE_VISUAL_H;
         auto marker = DrawNode::create();
         if (isIceWall())
-            marker->drawSolidRect(Vec2(-size.width / 2, 0), Vec2(size.width / 2, size.height),
+            marker->drawSolidRect(Vec2(-width / 2, 0), Vec2(width / 2, height),
                                   Color4F(0.58f, 0.82f, 0.95f, 1.0f));
         else
-            marker->drawTriangle(Vec2(-size.width / 2, 0), Vec2(size.width / 2, 0),
-                                 Vec2(0, size.height), Color4F(0.16f, 0.36f, 0.28f, 1.0f));
+            marker->drawTriangle(Vec2(-width / 2, 0), Vec2(width / 2, 0),
+                                 Vec2(0, height), Color4F(0.16f, 0.36f, 0.28f, 1.0f));
         _visual = marker;
     }
     addChild(_visual);

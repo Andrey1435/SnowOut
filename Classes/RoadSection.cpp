@@ -22,15 +22,34 @@ bool RoadSection::init(Vec2 left, int tiles)
     _start = left + Vec2(Config::DRIVING_START_X, 0);
     _endX = left.x + tiles * Config::PLATFORM_TILE_W;
     _laneY[0] = left.y;
-    _laneY[1] = left.y + Config::LANE_GAP;
+    _laneY[1] = left.y + Config::ROAD_LANE_WIDTH;
 
-    for (int lane = 1; lane >= 0; --lane)
+    const float nearEdge = left.y - Config::ROAD_FRONT_MARGIN;
+    const float farEdge = getFarEdgeY();
+    const float divider = nearEdge + Config::ROAD_LANE_WIDTH;
+    const float mark = Config::ROAD_MARK_WIDTH;
+    auto base = Platform::create(left - Vec2(0, Config::PLATFORM_TILE_H), tiles, PlatformType::Rock);
+    addChild(base, -2);
+
+    auto surface = DrawNode::create();
+    surface->drawSolidRect(Vec2(left.x, nearEdge), Vec2(_endX, farEdge),
+                           Color4F(0.27f, 0.32f, 0.37f, 1.0f));
+    const Color4F edgeColor(0.75f, 0.82f, 0.87f, 1.0f);
+    surface->drawSolidRect(Vec2(left.x, nearEdge), Vec2(_endX, nearEdge + mark), edgeColor);
+    surface->drawSolidRect(Vec2(left.x, farEdge - mark), Vec2(_endX, farEdge), edgeColor);
+    for (float x = left.x; x < _endX; x += Config::ROAD_DASH_LENGTH + Config::ROAD_DASH_GAP)
     {
-        const Vec2 bottom(left.x, _laneY[lane] - Config::PLATFORM_TILE_H);
-        auto track = Platform::create(bottom, tiles, PlatformType::Rock, lane == 0);
-        addChild(track, -1 - lane);
+        surface->drawSolidRect(Vec2(x, divider - mark / 2),
+                               Vec2(std::min(x + Config::ROAD_DASH_LENGTH, _endX), divider + mark / 2),
+                               edgeColor);
     }
+    addChild(surface, -1);
     return true;
+}
+
+float RoadSection::getFarEdgeY() const
+{
+    return _laneY[1] + Config::ROAD_LANE_WIDTH - Config::ROAD_FRONT_MARGIN;
 }
 
 void RoadSection::addObstacle(ObstacleType type, int lane, float x)

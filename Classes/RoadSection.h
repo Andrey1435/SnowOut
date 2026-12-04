@@ -17,6 +17,7 @@ public:
     Vec2 getStartPos() const { return _start; }
     float getEndX() const { return _endX; }
     float getLaneY(int lane) const { return _laneY[lane]; }
+    float getFarEdgeY() const;
 
     std::function<void()> onCrash;
 

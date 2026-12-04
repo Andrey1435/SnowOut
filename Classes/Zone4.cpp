@@ -23,6 +23,6 @@ void buildZone4(LevelContext& ctx)
     ctx.road->addObstacle(ObstacleType::IceWall, 1, first + 5 * gap);
 
     ctx.station = WeatherStation::create(Vec2(ctx.road->getEndX() - Config::STATION_STOP_OFFSET_X,
-                                              ctx.road->getLaneY(0)));
+                                              ctx.road->getFarEdgeY()));
     ctx.world->addChild(ctx.station, -1);
 }
