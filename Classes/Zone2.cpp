@@ -70,36 +70,48 @@ void buildZone2(LevelContext& ctx)
     const float ledgeRise = (exitSurfaceY - surfaceY) / 4;
     const float ledgeGap = 8;
     const float wallInset = 32;
-    float bankEndX = rockBankX + 2 * tileWidth;
-    float climbSurfaceY = surfaceY;
-    for (int ascent = 0; ascent < 4; ++ascent)
-    {
-        const float ledgeX = bankEndX + ledgeGap;
-        const float ledgeBaseY = climbSurfaceY;
-        ctx.addClimbWall(Vec2(bankEndX - wallInset, ledgeBaseY), 2, 1);
-        climbSurfaceY += ledgeRise;
-        const int tiles = ascent == 3 ? 3 : 2;
-        const float ledgeWidth = tiles * tileWidth;
-        ctx.addTunnel(Rect(bankEndX - 2 * wallInset, ledgeBaseY,
-                           ledgeWidth + ledgeGap + 2 * wallInset, ledgeRise));
-        const auto surface = ascent == 1 ? PlatformType::Ice : PlatformType::Rock;
-        ctx.addPlatform(Vec2(ledgeX, climbSurfaceY - tileHeight), tiles, surface);
+    const float treeOffset = Config::DECOR_SINK + Config::TREE_BOTTOM_PADDING * Config::TREE_SCALE;
+    const float pileOffset = Config::DECOR_SINK + Config::SNOW_PILE_BOTTOM_PADDING * Config::SNOW_PILE_SCALE;
 
-        const float ledgeDecorY = climbSurfaceY - Config::DECOR_SINK;
-        ctx.addDecor(Assets::SNOW_PILE, Vec2(ledgeX + 160,
-                     ledgeDecorY - Config::SNOW_PILE_BOTTOM_PADDING * Config::SNOW_PILE_SCALE),
-                     Config::SNOW_PILE_SCALE);
-        if (ascent == 2)
-            ctx.addDecor(Assets::TREE, Vec2(ledgeX + 310,
-                         ledgeDecorY - Config::TREE_BOTTOM_PADDING * Config::TREE_SCALE), Config::TREE_SCALE);
-        bankEndX = ledgeX + tiles * tileWidth;
-    }
+    const float firstBankEndX = rockBankX + 2 * tileWidth;
+    const float firstLedgeX = firstBankEndX + ledgeGap;
+    const float firstLedgeY = surfaceY + ledgeRise;
+    ctx.addClimbWall(Vec2(firstBankEndX - wallInset, surfaceY), 2, 1);
+    ctx.addTunnel(Rect(firstBankEndX - 2 * wallInset, surfaceY,
+                       2 * tileWidth + ledgeGap + 2 * wallInset, ledgeRise));
+    ctx.addPlatform(Vec2(firstLedgeX, firstLedgeY - tileHeight), 2, PlatformType::Rock);
+    ctx.addDecor(Assets::SNOW_PILE, Vec2(firstLedgeX + 160, firstLedgeY - pileOffset), Config::SNOW_PILE_SCALE);
 
-    const float decorTop = surfaceY - Config::DECOR_SINK;
-    ctx.addDecor(Assets::TREE, Vec2(zoneStartX + 320,
-                 decorTop - Config::TREE_BOTTOM_PADDING * Config::TREE_SCALE), Config::TREE_SCALE);
-    ctx.addDecor(Assets::SNOW_PILE, Vec2(rockBankX + 180,
-                 decorTop - Config::SNOW_PILE_BOTTOM_PADDING * Config::SNOW_PILE_SCALE), Config::SNOW_PILE_SCALE);
+    const float secondBankEndX = firstLedgeX + 2 * tileWidth;
+    const float secondLedgeX = secondBankEndX + ledgeGap;
+    const float secondLedgeY = firstLedgeY + ledgeRise;
+    ctx.addClimbWall(Vec2(secondBankEndX - wallInset, firstLedgeY), 2, 1);
+    ctx.addTunnel(Rect(secondBankEndX - 2 * wallInset, firstLedgeY,
+                       2 * tileWidth + ledgeGap + 2 * wallInset, ledgeRise));
+    ctx.addPlatform(Vec2(secondLedgeX, secondLedgeY - tileHeight), 2, PlatformType::Ice);
+    ctx.addDecor(Assets::SNOW_PILE, Vec2(secondLedgeX + 160, secondLedgeY - pileOffset), Config::SNOW_PILE_SCALE);
+
+    const float thirdBankEndX = secondLedgeX + 2 * tileWidth;
+    const float thirdLedgeX = thirdBankEndX + ledgeGap;
+    const float thirdLedgeY = secondLedgeY + ledgeRise;
+    ctx.addClimbWall(Vec2(thirdBankEndX - wallInset, secondLedgeY), 2, 1);
+    ctx.addTunnel(Rect(thirdBankEndX - 2 * wallInset, secondLedgeY,
+                       2 * tileWidth + ledgeGap + 2 * wallInset, ledgeRise));
+    ctx.addPlatform(Vec2(thirdLedgeX, thirdLedgeY - tileHeight), 2, PlatformType::Rock);
+    ctx.addDecor(Assets::SNOW_PILE, Vec2(thirdLedgeX + 160, thirdLedgeY - pileOffset), Config::SNOW_PILE_SCALE);
+    ctx.addDecor(Assets::TREE, Vec2(thirdLedgeX + 310, thirdLedgeY - treeOffset), Config::TREE_SCALE);
+
+    const float finalBankEndX = thirdLedgeX + 2 * tileWidth;
+    const float finalLedgeX = finalBankEndX + ledgeGap;
+    const float finalLedgeY = thirdLedgeY + ledgeRise;
+    ctx.addClimbWall(Vec2(finalBankEndX - wallInset, thirdLedgeY), 2, 1);
+    ctx.addTunnel(Rect(finalBankEndX - 2 * wallInset, thirdLedgeY,
+                       3 * tileWidth + ledgeGap + 2 * wallInset, ledgeRise));
+    ctx.addPlatform(Vec2(finalLedgeX, finalLedgeY - tileHeight), 3, PlatformType::Rock);
+    ctx.addDecor(Assets::SNOW_PILE, Vec2(finalLedgeX + 160, finalLedgeY - pileOffset), Config::SNOW_PILE_SCALE);
+
+    ctx.addDecor(Assets::TREE, Vec2(zoneStartX + 320, surfaceY - treeOffset), Config::TREE_SCALE);
+    ctx.addDecor(Assets::SNOW_PILE, Vec2(rockBankX + 180, surfaceY - pileOffset), Config::SNOW_PILE_SCALE);
 
     const float deathY = surfaceY - 450;
     ctx.addDeathZone(Rect(entryX, -Config::DESIGN_H, zoneEndX - entryX,
