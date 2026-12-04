@@ -38,7 +38,9 @@ void buildZone2(LevelContext& ctx)
     const int tunnelRoofTiles = 2;
     ctx.addPlatform(Vec2(tunnelBankX, floorY), tunnelBankTiles, PlatformType::Rock);
     ctx.addPlatform(Vec2(tunnelBankX + 128, surfaceY), 1, PlatformType::Rock);
-    ctx.addTunnel(Rect(tunnelX, surfaceY, tunnelRoofTiles * tileWidth, tunnelHeight));
+    const float tunnelBackgroundOverlap = 24.0f;
+    ctx.addTunnel(Rect(tunnelX, surfaceY, tunnelRoofTiles * tileWidth,
+                       tunnelHeight + tunnelBackgroundOverlap));
     ctx.addPlatform(Vec2(tunnelX, surfaceY + tunnelHeight), tunnelRoofTiles, PlatformType::Rock);
     ctx.addPickup(PickupType::Crampons, Vec2(tunnelX + 220, surfaceY + Config::ITEM_TRIGGER_SIZE / 2));
     ctx.addIcicle(Vec2(tunnelX + 420, surfaceY + tunnelHeight + icicleMountOverlap));
