@@ -13,6 +13,7 @@ public:
     bool isCollected() const { return _collected; }
     Rect getWorldRect() const override;
     void collect(bool animate = true);
+    void reset() override;
 
 private:
     bool init(PickupType type, Vec2 position);
@@ -20,6 +21,7 @@ private:
     PickupType _type = PickupType::Axe;
     Node* _visual = nullptr;
     bool _collected = false;
+    float _visualScale = 1.0f;
 };
 
 #endif

@@ -238,8 +238,26 @@ void GameScene::updateDriving(float dt)
     const int laneChange = static_cast<int>(_input->wasPressed(Key::Up))
                          - static_cast<int>(_input->wasPressed(Key::Down));
     if (laneChange != 0) _vehicle->switchLane(laneChange, road->getLaneY(0), road->getLaneY(1));
-    road->update(dt, _vehicle);
-    if (_level->station->finish(_vehicle)) onVictory();
+    const float drivingTime = std::min(dt, _carFuel / Config::CAR_FUEL_USE_PER_SECOND);
+    _carFuel = std::max(0.0f, _carFuel - drivingTime * Config::CAR_FUEL_USE_PER_SECOND);
+    const int cans = road->update(drivingTime, _vehicle);
+    if (cans > 0)
+    {
+        _carFuel = std::min(Config::CAR_FUEL_MAX, _carFuel + cans * Config::CAR_FUEL_PER_CAN);
+        _hud->showMessage(Str::CAR_REFUELED, Config::HUD_MESSAGE_TIME);
+    }
+    _hud->setFuel(_carFuel / Config::CAR_FUEL_MAX);
+    if (_vehicle->getState() != VehicleState::Driving) return;
+    if (_level->station->finish(_vehicle))
+    {
+        onVictory();
+    }
+    else if (_carFuel <= 0.0f)
+    {
+        _vehicle->crash();
+        _hud->showMessage(Str::CAR_OUT_OF_FUEL, Config::HUD_MESSAGE_TIME);
+        onVehicleCrashed();
+    }
 }
 
 void GameScene::updateWallInteraction()
@@ -411,6 +429,8 @@ void GameScene::startDrivingAtRoadStart()
     _vehicle->startDriving(Config::CAR_SPEED);
     _mode = GameMode::Driving;
     _hud->setInCar(true);
+    _carFuel = Config::CAR_FUEL_MAX;
+    _hud->setFuel(1.0f);
     _hud->setHealth(1.0f);
     _hud->setPrompt(Str::HINT_DRIVING);
     if (isRunning())

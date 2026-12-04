@@ -3,11 +3,12 @@
 #include "Config.h"
 #include "SoundManager.h"
 
-static Node* hangarVisual(const char* path, const Size& size, const Color4F& color)
+static Node* hangarVisual(const char* path, const Size& size, const Color4F& color, float bottomPadding = 0.0f)
 {
     if (auto sprite = FileUtils::getInstance()->isFileExist(path) ? Sprite::create(path) : nullptr)
     {
         sprite->setAnchorPoint(Vec2::ANCHOR_MIDDLE_BOTTOM);
+        sprite->setPositionY(-bottomPadding);
         return sprite;
     }
     auto fallback = DrawNode::create();
@@ -34,7 +35,7 @@ bool Hangar::init(Vec2 carParkPos, float gateX)
 
     const Size buildingSize(Config::HANGAR_BUILDING_W, Config::HANGAR_BUILDING_H);
     addChild(hangarVisual(Assets::HANGAR_BUILDING, buildingSize,
-                          Color4F(0.24f, 0.31f, 0.37f, 1.0f)));
+                          Color4F(0.24f, 0.31f, 0.37f, 1.0f), Config::HANGAR_BUILDING_BOTTOM_PADDING));
 
     const Size gateSize(Config::HANGAR_GATE_W, Config::HANGAR_GATE_H);
     _gateStart = Vec2(gateX - carParkPos.x, 0);

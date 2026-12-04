@@ -59,6 +59,7 @@ private:
     GameMode _mode = GameMode::OnFoot;
     bool _paused = false;
     bool _hasFuel = false;
+    float _carFuel = 0.0f;
     int _activeCheckpoint = 0;
     int _currentZone = 0;
 

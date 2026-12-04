@@ -6,13 +6,15 @@
 #include <vector>
 
 class Vehicle;
+class Pickup;
 
 class RoadSection : public Node
 {
 public:
     static RoadSection* create(Vec2 left, int tiles);
     void addObstacle(ObstacleType type, int lane, float x);
-    void update(float dt, Vehicle* car);
+    void addFuelCan(int lane, float x);
+    int update(float dt, Vehicle* car);
     void resetAll();
     Vec2 getStartPos() const { return _start; }
     float getEndX() const { return _endX; }
@@ -28,6 +30,7 @@ private:
     float _endX = 0.0f;
     float _laneY[2] = {};
     std::vector<RoadObstacle*> _obstacles;
+    std::vector<Pickup*> _fuelCans;
 };
 
 #endif

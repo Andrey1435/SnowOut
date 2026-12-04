@@ -22,6 +22,10 @@ void buildZone4(LevelContext& ctx)
     ctx.road->addObstacle(ObstacleType::Tree, 0, first + 4 * gap);
     ctx.road->addObstacle(ObstacleType::IceWall, 1, first + 5 * gap);
 
+    ctx.road->addFuelCan(1, left.x + 1500);
+    ctx.road->addFuelCan(0, left.x + 3000);
+    ctx.road->addFuelCan(0, left.x + 4560);
+
     ctx.station = WeatherStation::create(Vec2(ctx.road->getEndX() - Config::STATION_STOP_OFFSET_X,
                                               ctx.road->getFarEdgeY()));
     ctx.world->addChild(ctx.station, -1);

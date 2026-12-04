@@ -99,6 +99,9 @@ namespace Config
     constexpr float SNOW_SPIN_VAR = 180;
 
     constexpr float CAR_SPEED = 700;
+    constexpr float CAR_FUEL_MAX = 100.0f;
+    constexpr float CAR_FUEL_USE_PER_SECOND = 20.0f;
+    constexpr float CAR_FUEL_PER_CAN = 50.0f;
     constexpr float LANE_SWITCH_TIME = 0.25;
     constexpr float LANE_GAP = 120;
     constexpr float ICE_WALL_BREAK_CHANCE = 0.7;
@@ -182,6 +185,7 @@ namespace Config
     constexpr float HANGAR_CAR_X = -540.0f, HANGAR_GATE_X = -220.0f;
     constexpr float HANGAR_FUEL_OFFSET_X = -220.0f;
     constexpr float HANGAR_BUILDING_W = 800.0f, HANGAR_BUILDING_H = 450.0f;
+    constexpr float HANGAR_BUILDING_BOTTOM_PADDING = 34.0f;
     constexpr float HANGAR_GATE_W = 160.0f, HANGAR_GATE_H = 320.0f;
     constexpr float GATE_SMASH_TIME = 0.45f, GATE_SMASH_ANGLE = 75.0f;
     constexpr float GATE_SMASH_X = 280.0f, GATE_SMASH_Y = 180.0f;
