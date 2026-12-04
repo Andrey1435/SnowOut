@@ -86,7 +86,6 @@ void buildZone2(LevelContext& ctx)
     ctx.addPlatform(Vec2(firstLedgeX, firstLedgeY - tileHeight), 2, PlatformType::Rock);
     ctx.addDecor(Assets::SNOW_PILE, Vec2(firstLedgeX + 160, firstLedgeY - pileOffset), Config::SNOW_PILE_SCALE);
 
-    // Exit left onto the ice terrace, then cross it to the next wall.
     const float secondWallX = firstLedgeX + 2 * tileWidth - wallInset;
     const float secondLedgeEndX = secondWallX - wallInset;
     const float secondLedgeX = secondLedgeEndX - 2 * tileWidth;
