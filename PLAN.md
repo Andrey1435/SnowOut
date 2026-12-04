@@ -149,7 +149,7 @@
 DESIGN_W = 1920, DESIGN_H = 1080
 GRAVITY = -2200
 PLAYER_SCALE = 0.45            // 256x384 -> ~115x173
-PLAYER_BODY_W = 24, PLAYER_BODY_H = 150
+PLAYER_BODY_W = 16, PLAYER_BODY_H = 150
 WALK_SPEED = 300, RUN_SPEED = 520
 JUMP_SPEED = 950               // висота стрибка ~ v^2/(2g) ≈ 205 px
 GROUND_ACCEL = 6000            // фактично миттєво
