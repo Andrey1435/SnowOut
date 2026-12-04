@@ -1,0 +1,90 @@
+#include "RoadSection.h"
+#include "Config.h"
+#include "Platform.h"
+#include "Vehicle.h"
+#include <algorithm>
+
+RoadSection* RoadSection::create(Vec2 left, int tiles)
+{
+    auto road = new RoadSection();
+    if (road->init(left, tiles))
+    {
+        road->autorelease();
+        return road;
+    }
+    delete road;
+    return nullptr;
+}
+
+bool RoadSection::init(Vec2 left, int tiles)
+{
+    if (!Node::init()) return false;
+    _start = left + Vec2(Config::DRIVING_START_X, 0);
+    _endX = left.x + tiles * Config::PLATFORM_TILE_W;
+    _laneY[0] = left.y;
+    _laneY[1] = left.y + Config::LANE_GAP;
+
+    for (int lane = 1; lane >= 0; --lane)
+    {
+        const Vec2 bottom(left.x, _laneY[lane] - Config::PLATFORM_TILE_H);
+        auto track = Platform::create(bottom, tiles, PlatformType::Rock, lane == 0);
+        addChild(track, -1 - lane);
+    }
+    return true;
+}
+
+void RoadSection::addObstacle(ObstacleType type, int lane, float x)
+{
+    auto obstacle = RoadObstacle::create(type, lane, Vec2(x, _laneY[lane]));
+    addChild(obstacle, 1 - lane);
+    _obstacles.push_back(obstacle);
+    std::stable_sort(_obstacles.begin(), _obstacles.end(), [](RoadObstacle* a, RoadObstacle* b) {
+        return a->getHitRect().getMinX() < b->getHitRect().getMinX();
+    });
+}
+
+bool RoadSection::hitsObstacle(const Rect& before, const Rect& after, const RoadObstacle& obstacle) const
+{
+    const auto hit = obstacle.getHitRect();
+    if (after.getMaxX() < hit.getMinX() || before.getMinX() > hit.getMaxX()) return false;
+
+    // Check lane occupancy during the part of the frame that overlaps the obstacle in X.
+    const float dx = after.getMinX() - before.getMinX();
+    const float enter = dx > 0 ? std::max(0.0f, (hit.getMinX() - before.getMaxX()) / dx) : 0.0f;
+    const float leave = dx > 0 ? std::min(1.0f, (hit.getMaxX() - before.getMinX()) / dx) : 1.0f;
+    const float dy = after.getMinY() - before.getMinY();
+    const float enterY = before.getMinY() + dy * enter;
+    const float leaveY = before.getMinY() + dy * leave;
+    const float middle = (_laneY[0] + _laneY[1]) / 2;
+    return obstacle.getLane() == 0 ? std::min(enterY, leaveY) <= middle
+                                  : std::max(enterY, leaveY) >= middle;
+}
+
+void RoadSection::update(float dt, Vehicle* car)
+{
+    if (car->getState() != VehicleState::Driving) return;
+
+    const auto before = car->getHitRect();
+    car->update(dt);
+    const auto after = car->getHitRect();
+    for (auto obstacle : _obstacles)
+    {
+        if (obstacle->isDestroyed() || !hitsObstacle(before, after, *obstacle)) continue;
+        if (obstacle->isIceWall() && random(0.0f, 1.0f) < Config::ICE_WALL_BREAK_CHANCE)
+        {
+            obstacle->shatter();
+            continue;
+        }
+
+        car->setPositionX(std::min(car->getPositionX(),
+                                   obstacle->getHitRect().getMinX() - after.size.width / 2));
+        car->crash();
+        if (onCrash) onCrash();
+        return;
+    }
+}
+
+void RoadSection::resetAll()
+{
+    for (auto obstacle : _obstacles) obstacle->reset();
+}

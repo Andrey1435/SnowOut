@@ -4,10 +4,10 @@
 
 USING_NS_CC;
 
-Platform* Platform::create(Vec2 leftBottom, int tiles, PlatformType type)
+Platform* Platform::create(Vec2 leftBottom, int tiles, PlatformType type, bool solid)
 {
     auto platform = new Platform();
-    if (platform->init(leftBottom, tiles, type))
+    if (platform->init(leftBottom, tiles, type, solid))
     {
         platform->autorelease();
         return platform;
@@ -16,7 +16,7 @@ Platform* Platform::create(Vec2 leftBottom, int tiles, PlatformType type)
     return nullptr;
 }
 
-bool Platform::init(Vec2 leftBottom, int tiles, PlatformType type)
+bool Platform::init(Vec2 leftBottom, int tiles, PlatformType type, bool solid)
 {
     if (!Node::init()) return false;
 
@@ -28,7 +28,7 @@ bool Platform::init(Vec2 leftBottom, int tiles, PlatformType type)
     setTag(static_cast<int>(type));
 
     addSprites();
-    addBody();
+    if (solid) addBody();
 
     return true;
 }

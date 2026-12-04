@@ -1,6 +1,8 @@
 #include "Vehicle.h"
 #include "Assets.h"
 #include "Config.h"
+#include "SoundManager.h"
+#include <algorithm>
 #include <cmath>
 #include <set>
 
@@ -27,6 +29,7 @@ bool Vehicle::init()
 {
     if (!Node::init()) return false;
 
+    setCascadeColorEnabled(true);
     addHeadlight();
     _wheels[0] = addWheel(Config::CAR_REAR_WHEEL_X);
     _wheels[1] = addWheel(Config::CAR_FRONT_WHEEL_X);
@@ -97,16 +100,20 @@ void Vehicle::addHeadlight()
 
 void Vehicle::placeAt(Vec2 position, int lane)
 {
+    stopAllActions();
+    setColor(Color3B::WHITE);
+    setRotation(0);
     _state = VehicleState::Parked;
     _speed = 0.0f;
     _lane = lane;
+    _targetLane = lane;
     setPosition(position);
     for (auto wheel : _wheels) wheel->setRotation(0.0f);
 }
 
-void Vehicle::startDriving(float speed)
+void Vehicle::startDriving(float speed, VehicleState state)
 {
-    _state = VehicleState::Driving;
+    _state = state;
     _speed = speed;
 }
 
@@ -118,13 +125,50 @@ void Vehicle::stop()
 
 void Vehicle::update(float dt)
 {
-    if (_state != VehicleState::Driving) return;
+    if (_state != VehicleState::Driving && _state != VehicleState::Cutscene) return;
 
     const float distance = _speed * dt;
     setPositionX(getPositionX() + distance);
     const float angle = CC_RADIANS_TO_DEGREES(distance / Config::CAR_WHEEL_RADIUS);
     for (auto wheel : _wheels)
         wheel->setRotation(std::fmod(wheel->getRotation() + angle, 360.0f));
+
+    if (_targetLane == _lane) return;
+    _laneTime = std::min(_laneTime + dt, Config::LANE_SWITCH_TIME);
+    setPositionY(_laneStartY + (_laneTargetY - _laneStartY) * (_laneTime / Config::LANE_SWITCH_TIME));
+    if (_laneTime == Config::LANE_SWITCH_TIME) _lane = _targetLane;
+}
+
+bool Vehicle::switchLane(int dir, float laneY0, float laneY1)
+{
+    const int lane = _lane + dir;
+    if (_state != VehicleState::Driving || _targetLane != _lane || lane < 0 || lane > 1) return false;
+
+    _targetLane = lane;
+    _laneStartY = getPositionY();
+    _laneTargetY = lane == 0 ? laneY0 : laneY1;
+    _laneTime = 0.0f;
+    SoundManager::getInstance().playSfx(Assets::SFX_LANE);
+    return true;
+}
+
+void Vehicle::crash()
+{
+    _state = VehicleState::Crashed;
+    _speed = 0.0f;
+    setColor(Color3B::RED);
+    const float time = Config::CAR_CRASH_SHAKE_TIME;
+    const float angle = Config::CAR_CRASH_SHAKE_ANGLE;
+    runAction(Sequence::create(RotateTo::create(time, angle),
+                               RotateTo::create(time, -angle),
+                               RotateTo::create(time, 0), nullptr));
+    SoundManager::getInstance().playSfx(Assets::SFX_CAR_CRASH);
+}
+
+Rect Vehicle::getHitRect() const
+{
+    return Rect(getPositionX() - Config::CAR_BODY_W / 2, getPositionY(),
+                Config::CAR_BODY_W, Config::CAR_BODY_H);
 }
 
 int Vehicle::getLane() const

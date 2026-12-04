@@ -24,13 +24,17 @@ public:
     static Scene* createScene(const SaveData& save);
     virtual ~GameScene();
     bool init(const SaveData& save);
+    void onEnter() override;
+    void onExit() override;
     virtual void update(float dt) override;
 
 private:
-    enum class GameMode { OnFoot, Driving };
+    enum class GameMode { OnFoot, EnteringCar, Driving, Victory };
 
     void updateView(bool instant);
     void updateWallInteraction();
+    bool updateHangarInteraction();
+    void updateDriving(float dt);
     void setPaused(bool paused);
     Vec2 checkpointPosition() const;
     void killPlayer();
@@ -40,6 +44,8 @@ private:
     void onPickupTouched(Pickup* pickup);
     void saveProgress(const char* message) const;
     void startDrivingAtRoadStart();
+    void onVehicleCrashed();
+    void onVictory();
 
     Node* _world = nullptr;
     LevelContext* _level = nullptr;
@@ -52,6 +58,7 @@ private:
     Vehicle* _vehicle = nullptr;
     GameMode _mode = GameMode::OnFoot;
     bool _paused = false;
+    bool _hasFuel = false;
     int _activeCheckpoint = 0;
     int _currentZone = 0;
 

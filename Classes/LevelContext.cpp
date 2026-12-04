@@ -7,6 +7,7 @@
 #include "IceWall.h"
 #include "Platform.h"
 #include "Pickup.h"
+#include "RoadSection.h"
 #include "Spikes.h"
 #include "Wall.h"
 
@@ -58,9 +59,14 @@ Pickup* LevelContext::addPickup(PickupType type, Vec2 position)
     return pickup;
 }
 
-Campfire* LevelContext::addCampfire(Vec2 position)
+Campfire* LevelContext::addCampfire(Vec2 position, int index)
 {
-    auto campfire = Campfire::create(position, static_cast<int>(campfires.size()));
+    if (index < 0)
+    {
+        index = 0;
+        while (index == Config::DRIVING_CHECKPOINT || getCheckpoint(index)) ++index;
+    }
+    auto campfire = Campfire::create(position, index);
     if (!campfire) return nullptr;
 
     world->addChild(campfire);
@@ -146,6 +152,7 @@ void LevelContext::addTunnel(Rect area)
 
 void LevelContext::resetAll()
 {
+    if (road) road->resetAll();
     for (auto child : world->getChildren())
     {
         if (auto object = dynamic_cast<GameObject*>(child)) object->reset();
@@ -185,6 +192,7 @@ void LevelContext::updateTriggers(const Rect& playerRect, float dt)
 
     for (auto it = campfires.rbegin(); it != campfires.rend(); ++it)
     {
+        if ((*it)->getIndex() == Config::DRIVING_CHECKPOINT) continue;
         if (!(*it)->getWorldRect().intersectsRect(playerRect)) continue;
 
         if (onCampfireTouched) onCampfireTouched(*it);
@@ -201,8 +209,9 @@ void LevelContext::updateTriggers(const Rect& playerRect, float dt)
 
 Campfire* LevelContext::getCheckpoint(int index) const
 {
-    if (index < 0 || static_cast<size_t>(index) >= campfires.size()) return nullptr;
-    return campfires[index];
+    for (auto campfire : campfires)
+        if (campfire->getIndex() == index) return campfire;
+    return nullptr;
 }
 
 int LevelContext::zoneAt(Vec2 point)

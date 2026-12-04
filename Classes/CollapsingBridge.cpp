@@ -1,6 +1,7 @@
 #include "CollapsingBridge.h"
 #include "Assets.h"
 #include "Config.h"
+#include "SoundManager.h"
 
 USING_NS_CC;
 
@@ -83,6 +84,7 @@ void CollapsingBridge::update(float dt, const Rect& feetRect)
 
         _state = State::Collapsing;
         _timer = 0;
+        SoundManager::getInstance().playSfx(Assets::SFX_BRIDGE);
     }
     else if (_state == State::Collapsing)
     {

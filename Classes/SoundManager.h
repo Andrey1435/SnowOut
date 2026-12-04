@@ -13,6 +13,8 @@ public:
     void playMusic(const char* path, bool loop = true);
     void stopMusic();
     void playSfx(const char* path);
+    void startEngine();
+    void stopEngine();
     void setVolume(float volume);
 
 private:
@@ -23,6 +25,8 @@ private:
     bool hasAudioFile(const char* path);
 
     int _musicId;
+    std::string _musicPath;
+    int _engineId;
     float _volume = 1.0f;
     std::vector<int> _sfxIds;
     std::unordered_set<std::string> _missingPaths;

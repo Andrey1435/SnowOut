@@ -1,6 +1,7 @@
 #include "Icicle.h"
 #include "Assets.h"
 #include "Config.h"
+#include "SoundManager.h"
 
 USING_NS_CC;
 
@@ -55,6 +56,7 @@ void Icicle::update(float dt, const Rect& playerRect)
     {
         _state = State::Warning;
         _timer = Config::ICICLE_WARN_TIME;
+        SoundManager::getInstance().playSfx(Assets::SFX_ICICLE_CRACK);
     }
     else if (_state == State::Warning) updateWarning(dt);
     else if (_state == State::Falling) updateFalling(dt);

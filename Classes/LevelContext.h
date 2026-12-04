@@ -38,8 +38,6 @@ public:
     vector<Rect> deathZones;
     vector<Rect> zoneBounds = vector<Rect>(4);
     Rect worldBounds;
-    Vec2 roadStart;
-    float roadEndX = 0.0f;
 
     Hangar* hangar = nullptr;
     RoadSection* road = nullptr;
@@ -50,7 +48,7 @@ public:
     IceWall* addClimbWall(Vec2 bottomCenter, int segments, int exitDir);
     const IceWall* findClimbWall(const Rect& playerRect) const;
     Pickup* addPickup(PickupType type, Vec2 position);
-    Campfire* addCampfire(Vec2 position);
+    Campfire* addCampfire(Vec2 position, int index = -1);
     Icicle* addIcicle(Vec2 top);
     Spikes* addSpikes(Vec2 leftBottom, float width);
     CollapsingBridge* addBridge(Vec2 leftTop, int planks);

@@ -1,4 +1,5 @@
 #include "Player.h"
+#include "SoundManager.h"
 #include "Assets.h"
 #include "InputController.h"
 #include "IceWall.h"
@@ -223,6 +224,7 @@ Player::Movement Player::updateVerticalMovement(float dt, bool jumpPressed, bool
 
         if (jumpPressed)
         {
+            SoundManager::getInstance().playSfx(Assets::SFX_JUMP);
             _grounded = false;
             velocity.y = Config::JUMP_SPEED;
             _poseTime = Config::JUMP_START_TIME;

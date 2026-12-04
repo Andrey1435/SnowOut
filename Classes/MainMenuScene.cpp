@@ -3,6 +3,7 @@
 #include "Config.h"
 #include "GameScene.h"
 #include "SaveSystem.h"
+#include "SoundManager.h"
 #include "Strings.h"
 
 USING_NS_CC;
@@ -71,16 +72,25 @@ ui::Button* MainMenuScene::addButton(const string& text, float y)
 
 void MainMenuScene::onNewGame()
 {
+    SoundManager::getInstance().playSfx(Assets::SFX_BUTTON);
     SaveSystem::clear();
     Director::getInstance()->replaceScene(GameScene::createScene(SaveData()));
 }
 
 void MainMenuScene::onContinue()
 {
+    SoundManager::getInstance().playSfx(Assets::SFX_BUTTON);
     Director::getInstance()->replaceScene(GameScene::createScene(SaveSystem::load()));
 }
 
 void MainMenuScene::onExitGame()
 {
+    SoundManager::getInstance().playSfx(Assets::SFX_BUTTON);
     Director::getInstance()->end();
+}
+
+void MainMenuScene::onEnter()
+{
+    Scene::onEnter();
+    SoundManager::getInstance().playMusic(Assets::MUSIC_MENU);
 }

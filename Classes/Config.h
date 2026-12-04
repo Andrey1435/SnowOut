@@ -168,6 +168,24 @@ namespace Config
     constexpr float CAR_HEADLIGHT_X = 62.0f, CAR_HEADLIGHT_Y = 79.0f;
     constexpr float CAR_HEADLIGHT_W = 350.0f, CAR_HEADLIGHT_H = 150.0f;
     constexpr int CAR_HEADLIGHT_OPACITY = 180;
+    constexpr float ROAD_WORLD_X = 18000.0f, ROAD_WORLD_Y = 3600.0f;
+    constexpr float ROAD_ZONE_H = 2160.0f;
+    constexpr int ROAD_TILE_COUNT = 23;
+    constexpr float ROAD_FIRST_OBSTACLE_X = 1200.0f, ROAD_OBSTACLE_GAP = 720.0f;
+    constexpr float ROAD_TREE_HIT_W = 100.0f, ROAD_TREE_H = 240.0f;
+    constexpr float ROAD_CAMPFIRE_X = 80.0f;
+    constexpr float CAR_CRASH_SHAKE_TIME = 0.08f, CAR_CRASH_SHAKE_ANGLE = 5.0f;
+    constexpr int HANGAR_APPROACH_TILES = 5;
+    constexpr float HANGAR_CAR_X = -540.0f, HANGAR_GATE_X = -220.0f;
+    constexpr float HANGAR_FUEL_OFFSET_X = -220.0f;
+    constexpr float HANGAR_BUILDING_W = 800.0f, HANGAR_BUILDING_H = 450.0f;
+    constexpr float HANGAR_GATE_W = 160.0f, HANGAR_GATE_H = 320.0f;
+    constexpr float GATE_SMASH_TIME = 0.45f, GATE_SMASH_ANGLE = 75.0f;
+    constexpr float GATE_SMASH_X = 280.0f, GATE_SMASH_Y = 180.0f;
+    constexpr float STATION_W = 512.0f, STATION_H = 400.0f;
+    constexpr float STATION_STOP_OFFSET_X = 700.0f, STATION_EXIT_OFFSET_X = 240.0f;
+    constexpr float VICTORY_TITLE_FONT = 112.0f, VICTORY_BUTTON_FONT = 48.0f;
+    constexpr float VICTORY_BUTTON_W = 480.0f, VICTORY_BUTTON_H = 96.0f;
 }
 
 #endif

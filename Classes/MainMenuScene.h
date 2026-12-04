@@ -13,6 +13,7 @@ class MainMenuScene : public Scene
 public:
     static Scene* createScene();
     virtual bool init() override;
+    void onEnter() override;
 
     CREATE_FUNC(MainMenuScene);
 
