@@ -30,20 +30,27 @@ void buildZone2(LevelContext& ctx)
     ctx.addCampfire(Vec2(zoneStartX + 100, surfaceY));
     ctx.addBridge(Vec2(firstGapX, surfaceY), firstBridgePlanks);
 
+    const float firstGapWidth = firstBridgePlanks * plankWidth;
+    const float recoveryDrop = 144;
+    const float recoveryX = firstGapX + (firstGapWidth - tileWidth) / 2;
+    const float recoveryY = surfaceY - recoveryDrop;
+    ctx.addTunnel(Rect(firstGapX, recoveryY - tileHeight, firstGapWidth, recoveryDrop + tileHeight));
+    ctx.addPlatform(Vec2(recoveryX, recoveryY - tileHeight), 1, PlatformType::Ice);
+
     // The step lets the player go over the tunnel or drop down into it for the gear.
     const int tunnelBankTiles = 5;
     const float tunnelBankX = firstGapX + firstBridgePlanks * plankWidth;
     const float tunnelX = tunnelBankX + 440;
     const float tunnelHeight = 176;
-    const int tunnelRoofTiles = 2;
+    const int tunnelRoofTiles = 3;
     ctx.addPlatform(Vec2(tunnelBankX, floorY), tunnelBankTiles, PlatformType::Rock);
     ctx.addPlatform(Vec2(tunnelBankX + 128, surfaceY), 1, PlatformType::Rock);
     const float tunnelBackgroundOverlap = 24.0f;
     ctx.addTunnel(Rect(tunnelX, surfaceY, tunnelRoofTiles * tileWidth,
                        tunnelHeight + tunnelBackgroundOverlap));
     ctx.addPlatform(Vec2(tunnelX, surfaceY + tunnelHeight), tunnelRoofTiles, PlatformType::Rock);
-    ctx.addPickup(PickupType::Crampons, Vec2(tunnelX + 220, surfaceY + Config::ITEM_TRIGGER_SIZE / 2));
-    ctx.addIcicle(Vec2(tunnelX + 420, surfaceY + tunnelHeight + icicleMountOverlap));
+    ctx.addPickup(PickupType::Crampons, Vec2(tunnelX + 340, surfaceY + Config::ITEM_TRIGGER_SIZE / 2));
+    ctx.addIcicle(Vec2(tunnelX + 590, surfaceY + tunnelHeight + icicleMountOverlap));
 
     const int secondBridgePlanks = 4;
     const float secondGapX = tunnelBankX + tunnelBankTiles * tileWidth;
@@ -68,10 +75,23 @@ void buildZone2(LevelContext& ctx)
     for (int ascent = 0; ascent < 4; ++ascent)
     {
         const float ledgeX = bankEndX + ledgeGap;
-        ctx.addClimbWall(Vec2(bankEndX - wallInset, climbSurfaceY), 2, 1);
+        const float ledgeBaseY = climbSurfaceY;
+        ctx.addClimbWall(Vec2(bankEndX - wallInset, ledgeBaseY), 2, 1);
         climbSurfaceY += ledgeRise;
         const int tiles = ascent == 3 ? 3 : 2;
-        ctx.addPlatform(Vec2(ledgeX, climbSurfaceY - tileHeight), tiles, PlatformType::Rock);
+        const float ledgeWidth = tiles * tileWidth;
+        ctx.addTunnel(Rect(bankEndX - 2 * wallInset, ledgeBaseY,
+                           ledgeWidth + ledgeGap + 2 * wallInset, ledgeRise));
+        const auto surface = ascent == 1 ? PlatformType::Ice : PlatformType::Rock;
+        ctx.addPlatform(Vec2(ledgeX, climbSurfaceY - tileHeight), tiles, surface);
+
+        const float ledgeDecorY = climbSurfaceY - Config::DECOR_SINK;
+        ctx.addDecor(Assets::SNOW_PILE, Vec2(ledgeX + 160,
+                     ledgeDecorY - Config::SNOW_PILE_BOTTOM_PADDING * Config::SNOW_PILE_SCALE),
+                     Config::SNOW_PILE_SCALE);
+        if (ascent == 2)
+            ctx.addDecor(Assets::TREE, Vec2(ledgeX + 310,
+                         ledgeDecorY - Config::TREE_BOTTOM_PADDING * Config::TREE_SCALE), Config::TREE_SCALE);
         bankEndX = ledgeX + tiles * tileWidth;
     }
 
