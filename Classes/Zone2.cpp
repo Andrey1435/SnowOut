@@ -22,7 +22,6 @@ void buildZone2(LevelContext& ctx)
     ctx.zoneBounds[1] = Rect(zoneStartX, floorY, zoneEndX - zoneStartX,
                              exitSurfaceY + Config::DESIGN_H - floorY);
 
-    // The checkpoint is on the first bank, before the ravines and hazards.
     const int entryTiles = 4;
     const int firstBridgePlanks = 3;
     const float firstGapX = entryX + entryTiles * tileWidth;
@@ -37,7 +36,6 @@ void buildZone2(LevelContext& ctx)
     ctx.addTunnel(Rect(firstGapX, recoveryY - tileHeight, firstGapWidth, recoveryDrop + tileHeight));
     ctx.addPlatform(Vec2(recoveryX, recoveryY - tileHeight), 1, PlatformType::Ice);
 
-    // The step lets the player go over the tunnel or drop down into it for the gear.
     const int tunnelBankTiles = 5;
     const float tunnelBankX = firstGapX + firstBridgePlanks * plankWidth;
     const float tunnelX = tunnelBankX + 440;
@@ -66,7 +64,6 @@ void buildZone2(LevelContext& ctx)
     ctx.addSpikes(Vec2(rockBankX + 36, surfaceY), 76);
     ctx.addBreakableWall(Vec2(rockBankX + 325, surfaceY));
 
-    // Each ledge is above jump height. Its edge leaves room to climb beside it.
     const float ledgeRise = (exitSurfaceY - surfaceY) / 4;
     const float ledgeGap = 8;
     const float wallInset = 32;
