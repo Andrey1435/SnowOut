@@ -18,7 +18,7 @@ void buildZone1(LevelContext& ctx)
     ctx.addPlatform(Vec2(900, floorTop), 1, PlatformType::Rock);    
     ctx.addPlatform(Vec2(1156, floorTop + 64), 1, PlatformType::Rock);
 
-    ctx.addPlatform(Vec2(1740, 330), 1, PlatformType::Rock);
+    const auto upperPlatform = ctx.addPlatform(Vec2(1740, 330), 1, PlatformType::Rock);
 
     ctx.addBridge(Vec2(2496, floorTop), 6);
 
@@ -37,7 +37,7 @@ void buildZone1(LevelContext& ctx)
     ctx.addSpikes(Vec2(2200, floorTop), 128);
     ctx.addSpikes(Vec2(4800, 468), 128);
 
-    ctx.addIcicle(Vec2(1860, 350));
+    ctx.addIcicle(Vec2(upperPlatform->getWorldRect().getMaxX() - Config::ICICLE_WIDTH / 2, 350));
     ctx.addIcicle(Vec2(3960, 244));
 
     const float decorTop = floorTop - Config::DECOR_SINK;

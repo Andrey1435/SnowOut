@@ -17,7 +17,7 @@ namespace Config
 
     constexpr float PLAYER_SCALE = 0.45;
     constexpr float PLAYER_SPRITE_BOTTOM_PADDING = 22.0f;
-    constexpr float PLAYER_BODY_W = 60;
+    constexpr float PLAYER_BODY_W = 24;
     constexpr float PLAYER_BODY_H = 130;
     constexpr float PLAYER_START_X = 200;
     constexpr float PLAYER_START_Y = 120;
