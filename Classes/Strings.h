@@ -24,6 +24,8 @@ namespace Str
     constexpr const char* FOUND_AXE = "Знайдено: льодоруб";
     constexpr const char* FOUND_CRAMPONS = "Знайдено: кішки";
     constexpr const char* FOUND_FUEL = "Знайдено: каністра пального";
+    constexpr const char* CAR_REFUELED = "Машину заправлено";
+    constexpr const char* CAR_OUT_OF_FUEL = "Пальне закінчилося";
 
     constexpr const char* PROGRESS_SAVED = "Прогрес збережено";
     constexpr const char* HINT_PAUSE = u8"A - вліво, D - вправо, W - вгору\nShift - біг\nE - взаємодіяти\nEsc - пауза";

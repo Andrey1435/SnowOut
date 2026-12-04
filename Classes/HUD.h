@@ -13,6 +13,7 @@ public:
     bool init() override;
     void setHealth(float ratio);
     void setEnergy(float ratio);
+    void setFuel(float ratio);
     void setInCar(bool inCar);
     void setPausedView(bool paused);
     bool cancelConfirmation();
@@ -35,6 +36,7 @@ private:
                                   cocos2d::Vec2 center, const char* hoverPath = nullptr);
     cocos2d::ProgressTimer* _healthBar = nullptr;
     cocos2d::ProgressTimer* _energyBar = nullptr;
+    cocos2d::ProgressTimer* _fuelBar = nullptr;
     cocos2d::Node* _energyRow = nullptr;
     cocos2d::Node* _fuelRow = nullptr;
     cocos2d::Node* _gameControls = nullptr;

@@ -44,11 +44,22 @@ bool Pickup::init(PickupType type, Vec2 position)
         _visual = marker;
     }
     addChild(_visual);
+    _visualScale = _visual->getScale();
+    reset();
+    return true;
+}
 
+void Pickup::reset()
+{
+    _collected = false;
+    setVisible(true);
+    _visual->stopAllActions();
+    _visual->setVisible(true);
+    _visual->setScale(_visualScale);
+    _visual->setPosition(Vec2::ZERO);
     _visual->runAction(RepeatForever::create(Sequence::create(
         MoveBy::create(Config::ITEM_BOB_TIME, Vec2(0, Config::ITEM_BOB_HEIGHT)),
         MoveBy::create(Config::ITEM_BOB_TIME, Vec2(0, -Config::ITEM_BOB_HEIGHT)), nullptr)));
-    return true;
 }
 
 Rect Pickup::getWorldRect() const

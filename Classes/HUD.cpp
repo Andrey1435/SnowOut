@@ -87,7 +87,7 @@ bool HUD::init()
     _energyBar = addBar(_energyRow, top - spacing, makeEnergyIcon(energyColor), energyColor);
     _fuelRow = Node::create();
     addChild(_fuelRow);
-    addBar(_fuelRow, top - spacing, loadBarIcon(Assets::UI_FUEL), Color3B(233, 173, 64));
+    _fuelBar = addBar(_fuelRow, top - spacing, loadBarIcon(Assets::UI_FUEL), Color3B(233, 173, 64));
     setInCar(false);
 
     _hint = makeLabel("", Config::HUD_HINT_FONT);
@@ -238,6 +238,11 @@ void HUD::setHealth(float ratio)
 void HUD::setEnergy(float ratio)
 {
     _energyBar->setPercentage(clampf(ratio, 0, 1) * 100);
+}
+
+void HUD::setFuel(float ratio)
+{
+    _fuelBar->setPercentage(clampf(ratio, 0, 1) * 100);
 }
 
 void HUD::setInCar(bool inCar)

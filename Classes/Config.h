@@ -96,6 +96,9 @@ namespace Config
     constexpr float SNOW_SPIN_VAR = 180;
 
     constexpr float CAR_SPEED = 700;
+    constexpr float CAR_FUEL_MAX = 100.0f;
+    constexpr float CAR_FUEL_USE_PER_SECOND = 20.0f;
+    constexpr float CAR_FUEL_PER_CAN = 50.0f;
     constexpr float LANE_SWITCH_TIME = 0.25;
     constexpr float LANE_GAP = 120;
     constexpr float ICE_WALL_BREAK_CHANCE = 0.7;

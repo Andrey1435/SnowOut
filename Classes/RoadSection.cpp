@@ -1,6 +1,7 @@
 #include "RoadSection.h"
 #include "Config.h"
 #include "Platform.h"
+#include "Pickup.h"
 #include "Vehicle.h"
 #include <algorithm>
 
@@ -62,6 +63,29 @@ void RoadSection::addObstacle(ObstacleType type, int lane, float x)
     });
 }
 
+void RoadSection::addFuelCan(int lane, float x)
+{
+    const auto y = _laneY[lane] + Config::ITEM_TRIGGER_SIZE / 2;
+    auto can = Pickup::create(PickupType::Fuel, Vec2(x, y));
+    if (!can) return;
+    addChild(can, 1 - lane);
+    _fuelCans.push_back(can);
+}
+
+static bool touchesFuelCan(const Rect& before, const Rect& after, const Rect& can)
+{
+    if (after.getMaxX() < can.getMinX() || before.getMinX() > can.getMaxX()) return false;
+
+    const float dx = after.getMinX() - before.getMinX();
+    const float enter = dx > 0 ? std::max(0.0f, (can.getMinX() - before.getMaxX()) / dx) : 0.0f;
+    const float leave = dx > 0 ? std::min(1.0f, (can.getMaxX() - before.getMinX()) / dx) : 1.0f;
+    const float dy = after.getMinY() - before.getMinY();
+    const float enterY = before.getMinY() + dy * enter;
+    const float leaveY = before.getMinY() + dy * leave;
+    return std::min(enterY, leaveY) <= can.getMaxY() &&
+           std::max(enterY, leaveY) + before.size.height >= can.getMinY();
+}
+
 bool RoadSection::hitsObstacle(const Rect& before, const Rect& after, const RoadObstacle& obstacle) const
 {
     const auto hit = obstacle.getHitRect();
@@ -79,9 +103,9 @@ bool RoadSection::hitsObstacle(const Rect& before, const Rect& after, const Road
                                   : std::max(enterY, leaveY) >= middle;
 }
 
-void RoadSection::update(float dt, Vehicle* car)
+int RoadSection::update(float dt, Vehicle* car)
 {
-    if (car->getState() != VehicleState::Driving) return;
+    if (car->getState() != VehicleState::Driving) return 0;
 
     const auto before = car->getHitRect();
     car->update(dt);
@@ -99,11 +123,21 @@ void RoadSection::update(float dt, Vehicle* car)
                                    obstacle->getHitRect().getMinX() - after.size.width / 2));
         car->crash();
         if (onCrash) onCrash();
-        return;
+        return 0;
     }
+
+    int collected = 0;
+    for (auto can : _fuelCans)
+    {
+        if (can->isCollected() || !touchesFuelCan(before, after, can->getWorldRect())) continue;
+        can->collect();
+        ++collected;
+    }
+    return collected;
 }
 
 void RoadSection::resetAll()
 {
     for (auto obstacle : _obstacles) obstacle->reset();
+    for (auto can : _fuelCans) can->reset();
 }
