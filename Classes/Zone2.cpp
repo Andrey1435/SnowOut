@@ -30,11 +30,12 @@ void buildZone2(LevelContext& ctx)
     ctx.addBridge(Vec2(firstGapX, surfaceY), firstBridgePlanks);
 
     const float firstGapWidth = firstBridgePlanks * plankWidth;
-    const float recoveryDrop = 144;
-    const float recoveryX = firstGapX + (firstGapWidth - tileWidth) / 2;
-    const float recoveryY = surfaceY - recoveryDrop;
-    ctx.addTunnel(Rect(firstGapX, recoveryY - tileHeight, firstGapWidth, recoveryDrop + tileHeight));
-    ctx.addPlatform(Vec2(recoveryX, recoveryY - tileHeight), 1, PlatformType::Ice);
+    const float pitDepth = 144;
+    const float pitFloorX = firstGapX + (firstGapWidth - tileWidth) / 2;
+    const float pitFloorY = surfaceY - pitDepth;
+    ctx.addTunnel(Rect(firstGapX, pitFloorY - tileHeight, firstGapWidth, pitDepth + tileHeight));
+    ctx.addPlatform(Vec2(pitFloorX, pitFloorY - tileHeight), 1, PlatformType::Ice);
+    ctx.addSpikes(Vec2(pitFloorX, pitFloorY), tileWidth);
 
     const int tunnelBankTiles = 5;
     const float tunnelBankX = firstGapX + firstBridgePlanks * plankWidth;
@@ -54,13 +55,21 @@ void buildZone2(LevelContext& ctx)
     const float secondGapX = tunnelBankX + tunnelBankTiles * tileWidth;
     ctx.addBridge(Vec2(secondGapX, surfaceY), secondBridgePlanks);
 
+    // The lower shelf gives a way back into the tunnel after the bridge collapses.
+    const float returnGapWidth = secondBridgePlanks * plankWidth;
+    const float returnShelfX = secondGapX + (returnGapWidth - 2 * tileWidth) / 2;
+    ctx.addTunnel(Rect(secondGapX, pitFloorY - tileHeight, returnGapWidth, pitDepth + tileHeight));
+    ctx.addPlatform(Vec2(returnShelfX, pitFloorY - tileHeight), 2, PlatformType::Rock);
+
     const float iceBankX = secondGapX + secondBridgePlanks * plankWidth;
     const float rockBankX = iceBankX + 2 * tileWidth;
     ctx.addPlatform(Vec2(iceBankX, floorY), 2, PlatformType::Ice);
     ctx.addPlatform(Vec2(rockBankX, floorY), 2, PlatformType::Rock);
     const float iceOverhangY = surfaceY + 280;
-    ctx.addPlatform(Vec2(iceBankX + 64, iceOverhangY), 1, PlatformType::Rock);
-    ctx.addIcicle(Vec2(iceBankX + 190, iceOverhangY + icicleMountOverlap));
+    ctx.addPlatform(Vec2(iceBankX + 24, iceOverhangY), 2, PlatformType::Rock);
+    ctx.addIcicle(Vec2(iceBankX + 100, iceOverhangY + icicleMountOverlap));
+    ctx.addIcicle(Vec2(iceBankX + 416, iceOverhangY + icicleMountOverlap));
+    ctx.addTunnel(Rect(iceBankX + 224, surfaceY, 68, iceOverhangY - surfaceY + 24));
     ctx.addSpikes(Vec2(rockBankX + 36, surfaceY), 76);
     ctx.addBreakableWall(Vec2(rockBankX + 325, surfaceY));
 
@@ -79,27 +88,27 @@ void buildZone2(LevelContext& ctx)
     ctx.addPlatform(Vec2(firstLedgeX, firstLedgeY - tileHeight), 2, PlatformType::Rock);
     ctx.addDecor(Assets::SNOW_PILE, Vec2(firstLedgeX + 160, firstLedgeY - pileOffset), Config::SNOW_PILE_SCALE);
 
-    const float secondBankEndX = firstLedgeX + 2 * tileWidth;
-    const float secondLedgeX = secondBankEndX + ledgeGap;
+    // Exit left onto the ice terrace, then cross it to the next wall.
+    const float secondWallX = firstLedgeX + 2 * tileWidth - wallInset;
+    const float secondLedgeEndX = secondWallX - wallInset;
+    const float secondLedgeX = secondLedgeEndX - 2 * tileWidth;
     const float secondLedgeY = firstLedgeY + ledgeRise;
-    ctx.addClimbWall(Vec2(secondBankEndX - wallInset, firstLedgeY), 2, 1);
-    ctx.addTunnel(Rect(secondBankEndX - 2 * wallInset, firstLedgeY,
-                       2 * tileWidth + ledgeGap + 2 * wallInset, ledgeRise));
+    ctx.addClimbWall(Vec2(secondWallX, firstLedgeY), 2, -1);
+    ctx.addTunnel(Rect(secondLedgeX, firstLedgeY, 2 * tileWidth + 2 * wallInset, ledgeRise));
     ctx.addPlatform(Vec2(secondLedgeX, secondLedgeY - tileHeight), 2, PlatformType::Ice);
     ctx.addDecor(Assets::SNOW_PILE, Vec2(secondLedgeX + 160, secondLedgeY - pileOffset), Config::SNOW_PILE_SCALE);
 
-    const float thirdBankEndX = secondLedgeX + 2 * tileWidth;
-    const float thirdLedgeX = thirdBankEndX + ledgeGap;
+    const float thirdWallX = secondLedgeEndX - tileWidth;
+    const float thirdLedgeX = thirdWallX + wallInset;
     const float thirdLedgeY = secondLedgeY + ledgeRise;
-    ctx.addClimbWall(Vec2(thirdBankEndX - wallInset, secondLedgeY), 2, 1);
-    ctx.addTunnel(Rect(thirdBankEndX - 2 * wallInset, secondLedgeY,
-                       2 * tileWidth + ledgeGap + 2 * wallInset, ledgeRise));
-    ctx.addPlatform(Vec2(thirdLedgeX, thirdLedgeY - tileHeight), 2, PlatformType::Rock);
+    ctx.addClimbWall(Vec2(thirdWallX, secondLedgeY), 2, 1);
+    ctx.addTunnel(Rect(thirdWallX - wallInset, secondLedgeY, 6 * tileWidth + 2 * wallInset, ledgeRise));
+    ctx.addPlatform(Vec2(thirdLedgeX, thirdLedgeY - tileHeight), 6, PlatformType::Rock);
     ctx.addDecor(Assets::SNOW_PILE, Vec2(thirdLedgeX + 160, thirdLedgeY - pileOffset), Config::SNOW_PILE_SCALE);
     ctx.addDecor(Assets::TREE, Vec2(thirdLedgeX + 310, thirdLedgeY - treeOffset), Config::TREE_SCALE);
 
-    const float finalBankEndX = thirdLedgeX + 2 * tileWidth;
-    const float finalLedgeX = finalBankEndX + ledgeGap;
+    const float finalLedgeX = firstLedgeX + 3 * (2 * tileWidth + ledgeGap);
+    const float finalBankEndX = finalLedgeX - ledgeGap;
     const float finalLedgeY = thirdLedgeY + ledgeRise;
     ctx.addClimbWall(Vec2(finalBankEndX - wallInset, thirdLedgeY), 2, 1);
     ctx.addTunnel(Rect(finalBankEndX - 2 * wallInset, thirdLedgeY,

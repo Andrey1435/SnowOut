@@ -28,29 +28,37 @@ void buildZone3(LevelContext& ctx)
     const float ledgeGap = 8;
     const float wallInset = 24;
     const float climbRise = 420;
-    const float firstBankEndX = firstJumpX + 2 * tileWidth;
-    const float firstClimbX = firstBankEndX + ledgeGap;
+    // The first climb turns the route back to the left.
+    const float firstWallX = firstJumpX + 2 * tileWidth - wallInset;
+    const float firstClimbRightX = firstWallX - wallInset - ledgeGap;
+    const float firstClimbX = firstClimbRightX - 3 * tileWidth;
     const float firstClimbY = firstJumpY + climbRise;
-    ctx.addClimbWall(Vec2(firstBankEndX - wallInset, firstJumpY), 2, 1);
-    ctx.addTunnel(Rect(firstBankEndX - 2 * wallInset, firstJumpY,
-                       3 * tileWidth + ledgeGap + 2 * wallInset, climbRise));
+    ctx.addClimbWall(Vec2(firstWallX, firstJumpY), 2, -1);
+    ctx.addTunnel(Rect(firstClimbX, firstJumpY, firstWallX + wallInset - firstClimbX, climbRise));
     ctx.addPlatform(Vec2(firstClimbX, firstClimbY - tileHeight), 3, PlatformType::Rock);
 
-    const float secondJumpX = firstClimbX + 3 * tileWidth + 64;
+    const float secondJumpRightX = firstClimbX - 64;
+    const float secondJumpX = secondJumpRightX - 2 * tileWidth;
     const float secondJumpY = firstClimbY + 128;
     ctx.addPlatform(Vec2(secondJumpX, secondJumpY - tileHeight), 2, PlatformType::Ice);
 
-    const float secondBankEndX = secondJumpX + 2 * tileWidth;
-    const float secondClimbX = secondBankEndX + ledgeGap;
+    // The second climb turns east toward the summit and the hangar.
+    const float secondWallX = secondJumpRightX - wallInset;
+    const float secondClimbX = secondJumpRightX + ledgeGap;
     const float secondClimbY = secondJumpY + climbRise;
-    ctx.addClimbWall(Vec2(secondBankEndX - wallInset, secondJumpY), 2, 1);
-    ctx.addTunnel(Rect(secondBankEndX - 2 * wallInset, secondJumpY,
-                       3 * tileWidth + ledgeGap + 2 * wallInset, climbRise));
-    ctx.addPlatform(Vec2(secondClimbX, secondClimbY - tileHeight), 3, PlatformType::Rock);
+    ctx.addClimbWall(Vec2(secondWallX, secondJumpY), 2, 1);
+    ctx.addTunnel(Rect(secondWallX - wallInset, secondJumpY,
+                       5 * tileWidth + ledgeGap + 2 * wallInset, climbRise));
+    ctx.addPlatform(Vec2(secondClimbX, secondClimbY - tileHeight), 5, PlatformType::Rock);
+    const float ridgeX = secondClimbX + 5 * tileWidth + 96;
+    ctx.addPlatform(Vec2(ridgeX, secondClimbY - tileHeight), 5, PlatformType::Ice);
 
-    const float summitX = secondClimbX + 3 * tileWidth + 72;
-    const float hangarApproachX = roadX - Config::HANGAR_APPROACH_TILES * tileWidth;
+    const float summitX = ridgeX + 5 * tileWidth + 72;
     ctx.addPlatform(Vec2(summitX, hangarSurfaceY - tileHeight), 3, PlatformType::Rock);
+    const float hangarApproachX = roadX - Config::HANGAR_APPROACH_TILES * tileWidth;
+    const float summitEndX = summitX + 3 * tileWidth;
+    const float islandX = (summitEndX + hangarApproachX - tileWidth) / 2;
+    ctx.addPlatform(Vec2(islandX, hangarSurfaceY - tileHeight), 1, PlatformType::Rock);
 
     const float treeOffset = Config::DECOR_SINK + Config::TREE_BOTTOM_PADDING * Config::TREE_SCALE;
     ctx.addDecor(Assets::TREE, Vec2(entryX + 440, entryY - treeOffset), Config::TREE_SCALE);
@@ -60,7 +68,7 @@ void buildZone3(LevelContext& ctx)
     ctx.addDecor(Assets::SNOW_PILE, Vec2(summitX + 480, hangarSurfaceY - pileOffset), Config::SNOW_PILE_SCALE);
 
     const float deathY = entryY - 460;
-    ctx.addDeathZone(Rect(entryX, 0, roadX - entryX, deathY));
+    ctx.addDeathZone(Rect(zoneStartX, 0, roadX - zoneStartX, deathY));
 
     ctx.addPlatform(Vec2(hangarApproachX, hangarSurfaceY - tileHeight),
                     Config::HANGAR_APPROACH_TILES, PlatformType::Rock);
