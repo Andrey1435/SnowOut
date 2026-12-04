@@ -84,7 +84,6 @@ void CollapsingBridge::update(float dt, const Rect& feetRect)
 
         _state = State::Collapsing;
         _timer = 0;
-        SoundManager::getInstance().playSfx(Assets::SFX_BRIDGE);
     }
     else if (_state == State::Collapsing)
     {
@@ -102,6 +101,7 @@ void CollapsingBridge::dropPlank(int index)
 {
     auto plank = _planks[index];
     plank->getPhysicsBody()->setEnabled(false);
+    SoundManager::getInstance().playSfx(Assets::SFX_BRIDGE);
 
     float angle = random(-Config::BRIDGE_FALL_ROTATION, Config::BRIDGE_FALL_ROTATION);
     auto fall = EaseIn::create(MoveBy::create(Config::BRIDGE_FALL_TIME, Vec2(0, -Config::BRIDGE_FALL_DISTANCE)), 2);

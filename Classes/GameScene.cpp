@@ -103,20 +103,10 @@ bool GameScene::init(const SaveData& save)
 
     _hud = HUD::create();
     addChild(_hud, Config::HUD_Z);
-    _hud->onPause = [this]() {
-        SoundManager::getInstance().playSfx(Assets::SFX_BUTTON);
-        setPaused(true);
-    };
-    _hud->onResume = [this]() {
-        SoundManager::getInstance().playSfx(Assets::SFX_BUTTON);
-        setPaused(false);
-    };
-    _hud->onRestart = [this]() {
-        SoundManager::getInstance().playSfx(Assets::SFX_BUTTON);
-        onRestartPressed();
-    };
+    _hud->onPause = [this]() { setPaused(true); };
+    _hud->onResume = [this]() { setPaused(false); };
+    _hud->onRestart = [this]() { onRestartPressed(); };
     _hud->onMainMenu = []() {
-        SoundManager::getInstance().playSfx(Assets::SFX_BUTTON);
         Director::getInstance()->replaceScene(MainMenuScene::createScene());
     };
     _level->onDeathZoneTouched = [this]() { killPlayer(); };
@@ -157,6 +147,7 @@ void GameScene::onEnter()
 {
     Scene::onEnter();
     auto& sound = SoundManager::getInstance();
+    sound.preloadSfx(Assets::SFX_DEATH);
     sound.playMusic(_mode == GameMode::Driving ? Assets::MUSIC_DRIVE : Assets::MUSIC_GAME);
     if (_mode == GameMode::Driving) sound.startEngine();
 }
@@ -448,6 +439,7 @@ void GameScene::onVictory()
     _hud->setPrompt("");
     auto& sound = SoundManager::getInstance();
     sound.stopEngine();
+    sound.stopMusic();
     sound.playSfx(Assets::SFX_WIN);
     SaveSystem::clear();
     _world->scheduleOnce([](float) {

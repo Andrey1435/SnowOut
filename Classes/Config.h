@@ -13,6 +13,8 @@ namespace Config
 {
     constexpr float DESIGN_W = 1920;
     constexpr float DESIGN_H = 1080;
+    constexpr float WINDOW_W = 1280;
+    constexpr float WINDOW_H = 720;
     constexpr float GRAVITY = -2200;
 
     constexpr float PLAYER_SCALE = 0.45;
@@ -26,6 +28,7 @@ namespace Config
 
     constexpr float WALK_SPEED = 300;
     constexpr float RUN_SPEED = 430;
+    constexpr float FOOTSTEP_DISTANCE = 120.0f;
     constexpr float JUMP_SPEED = 950;
     constexpr float JUMP_START_TIME = 0.04f;
     constexpr float LAND_TIME = 0.04f;
@@ -110,7 +113,7 @@ namespace Config
     constexpr float SPIKES_SCALE = 0.4;
     constexpr float SPIKES_TILE_W = 256;
     constexpr float SPIKES_HEIGHT = 64;
-    constexpr float SPIKES_HIT_HEIGHT_RATIO = 0.7;
+    constexpr float SPIKES_HIT_HEIGHT_RATIO = 1;
     constexpr float SPIKES_HIT_INSET_X = 6;
     constexpr float ICE_WALL_SCALE = 0.6;
     constexpr float ICE_WALL_WIDTH = 192 * ICE_WALL_SCALE;

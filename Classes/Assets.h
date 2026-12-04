@@ -89,6 +89,7 @@ namespace Assets
     constexpr const char* SFX_CAR_CRASH = "res/Audio/sfx_car_crash.mp3";
     constexpr const char* SFX_WIN = "res/Audio/sfx_win.mp3";
     constexpr const char* SFX_BUTTON = "res/Audio/sfx_button.mp3";
+    constexpr const char* SFX_FOOTSTEP = "res/Audio/sfx_footstep.mp3";
 
     constexpr const char* FX_SNOWFLAKE = "res/FX/snowflake.png";
     constexpr const char* FX_ICE_SHARD = "res/FX/ice_shard.png";
@@ -101,7 +102,6 @@ namespace Assets
     constexpr const char* UI_BUTTON_MENU_SELECTED = "res/UI/ui_button_menu_selected.png";
     constexpr const char* UI_BUTTON_CONFIRM_SELECTED = "res/UI/ui_button_confirm_selected.png";
     constexpr const char* UI_BUTTON_CANCEL_SELECTED = "res/UI/ui_button_cancel_selected.png";
-    constexpr const char* MUSIC_VICTORY = "res/Audio/music_victory.mp3";
 }
 
 #endif

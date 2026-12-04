@@ -13,6 +13,7 @@ public:
     void playMusic(const char* path, bool loop = true);
     void stopMusic();
     void playSfx(const char* path);
+    void preloadSfx(const char* path);
     void startEngine();
     void stopEngine();
     void setVolume(float volume);

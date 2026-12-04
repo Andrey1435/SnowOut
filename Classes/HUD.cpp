@@ -1,6 +1,7 @@
 #include "HUD.h"
 #include "Assets.h"
 #include "Config.h"
+#include "SoundManager.h"
 #include "Strings.h"
 #include "ui/UIScale9Sprite.h"
 #include <set>
@@ -198,6 +199,10 @@ ui::Button* HUD::addButton(Node* parent, const char* path, const char* symbol,
                            Vec2 center, const char* hoverPath)
 {
     auto button = ui::Button::create();
+    button->addTouchEventListener([](Ref*, ui::Widget::TouchEventType event) {
+        if (event == ui::Widget::TouchEventType::ENDED)
+            SoundManager::getInstance().playSfx(Assets::SFX_BUTTON);
+    });
     button->ignoreContentAdaptWithSize(false);
     const float iconSize = hoverPath ? Config::HUD_MENU_ICON_SIZE : Config::HUD_ICON_SIZE;
     if (loadTexture(path))

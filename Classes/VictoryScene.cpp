@@ -52,9 +52,3 @@ bool VictoryScene::init()
     addChild(button);
     return true;
 }
-
-void VictoryScene::onEnter()
-{
-    Scene::onEnter();
-    SoundManager::getInstance().playMusic(Assets::MUSIC_VICTORY);
-}

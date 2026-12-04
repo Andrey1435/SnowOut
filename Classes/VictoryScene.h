@@ -7,7 +7,6 @@ class VictoryScene : public cocos2d::Scene
 {
 public:
     CREATE_FUNC(VictoryScene);
-    void onEnter() override;
 
 private:
     bool init() override;

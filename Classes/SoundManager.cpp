@@ -54,6 +54,11 @@ void SoundManager::stopMusic()
     _musicPath.clear();
 }
 
+void SoundManager::preloadSfx(const char* path)
+{
+    if (hasAudioFile(path)) AudioEngine::preload(path);
+}
+
 void SoundManager::playSfx(const char* path)
 {
     if (!hasAudioFile(path)) return;

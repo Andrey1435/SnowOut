@@ -54,6 +54,7 @@ private:
     bool _climbNeedsRelease = false;
     float _climbExitSpeed = 0.0f;
     float _poseTime = 0.0f;
+    float _footstepDistance = Config::FOOTSTEP_DISTANCE;
     float _airPeakY = 0.0f;
     float _energy = Config::ENERGY_MAX;
     float _regenDelay = 0.0f;

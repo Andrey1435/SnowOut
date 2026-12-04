@@ -68,7 +68,11 @@ void Player::updateMovement(float dt, const InputController& input, PhysicsWorld
         _energy = std::min(Config::ENERGY_MAX, _energy + Config::ENERGY_REGEN * (dt - waiting));
     }
 
-    if (climbing) return;
+    if (climbing)
+    {
+        _footstepDistance = Config::FOOTSTEP_DISTANCE;
+        return;
+    }
 
     auto body = getPhysicsBody();
     auto velocity = body->getVelocity();
@@ -94,6 +98,17 @@ void Player::updateMovement(float dt, const InputController& input, PhysicsWorld
                                                  velocity, groundMovement);
     if (_dead) return;
     body->setVelocity(velocity);
+
+    if ((movement == Movement::Walk || movement == Movement::Run) && velocity.x != 0)
+    {
+        _footstepDistance += std::abs(velocity.x) * dt;
+        if (_footstepDistance >= Config::FOOTSTEP_DISTANCE)
+        {
+            SoundManager::getInstance().playSfx(Assets::SFX_FOOTSTEP);
+            _footstepDistance = std::fmod(_footstepDistance, Config::FOOTSTEP_DISTANCE);
+        }
+    }
+    else _footstepDistance = Config::FOOTSTEP_DISTANCE;
 
     if (_sprite && direction != 0) _sprite->setFlippedX(direction < 0);
     setMovementAnimation(movement);
@@ -360,6 +375,7 @@ void Player::setInCar(bool inCar)
 {
     if (inCar) stopClimbing();
     _inCar = inCar;
+    _footstepDistance = Config::FOOTSTEP_DISTANCE;
     getPhysicsBody()->setVelocity(Vec2::ZERO);
     getPhysicsBody()->setEnabled(!inCar && !_dead);
     setVisible(!inCar && !_dead);
