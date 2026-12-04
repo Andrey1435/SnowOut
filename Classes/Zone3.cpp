@@ -33,7 +33,7 @@ void buildZone3(LevelContext& ctx)
     const float ledgeGap = 8;
     const float wallInset = 24;
     const float climbRise = 420;
-    
+
     const float firstWallX = firstJumpX + 2 * tileWidth - wallInset;
     const float firstClimbRightX = firstWallX - wallInset - ledgeGap;
     const float firstClimbX = firstClimbRightX - 3 * tileWidth;
@@ -50,7 +50,7 @@ void buildZone3(LevelContext& ctx)
                        secondJumpY - mountainBaseY));
     ctx.addPlatform(Vec2(secondJumpX, secondJumpY - tileHeight), 2, PlatformType::Ice);
 
-    
+
     const float secondWallX = secondJumpRightX - wallInset;
     const float secondClimbX = secondJumpRightX + ledgeGap;
     const float secondClimbY = secondJumpY + climbRise;
