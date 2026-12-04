@@ -16,13 +16,18 @@ void buildZone3(LevelContext& ctx)
     const Rect zone2Exit = ctx.platforms.back()->getWorldRect();
     const float entryX = zone2Exit.getMaxX();
     const float entryY = zone2Exit.getMaxY();
+    const float mountainBaseY = entryY - Config::DESIGN_H;
     ctx.zoneBounds[2] = Rect(zoneStartX, entryY, roadX - zoneStartX, 2400);
 
+    ctx.addTunnel(Rect(entryX, mountainBaseY, 3 * tileWidth,
+                       entryY - mountainBaseY));
     ctx.addPlatform(Vec2(entryX, entryY - tileHeight), 3, PlatformType::Rock);
     ctx.addCampfire(Vec2(entryX + 140, entryY));
 
     const float firstJumpX = entryX + 3 * tileWidth + 72;
     const float firstJumpY = entryY + 144;
+    ctx.addTunnel(Rect(firstJumpX, mountainBaseY, 2 * tileWidth,
+                       firstJumpY - mountainBaseY));
     ctx.addPlatform(Vec2(firstJumpX, firstJumpY - tileHeight), 2, PlatformType::Ice);
 
     const float ledgeGap = 8;
@@ -34,12 +39,15 @@ void buildZone3(LevelContext& ctx)
     const float firstClimbX = firstClimbRightX - 3 * tileWidth;
     const float firstClimbY = firstJumpY + climbRise;
     ctx.addClimbWall(Vec2(firstWallX, firstJumpY), 2, -1);
-    ctx.addTunnel(Rect(firstClimbX, firstJumpY, firstWallX + wallInset - firstClimbX, climbRise));
+    ctx.addTunnel(Rect(firstClimbX, mountainBaseY, firstWallX + wallInset - firstClimbX,
+                       firstClimbY - mountainBaseY));
     ctx.addPlatform(Vec2(firstClimbX, firstClimbY - tileHeight), 3, PlatformType::Rock);
 
     const float secondJumpRightX = firstClimbX - 64;
     const float secondJumpX = secondJumpRightX - 2 * tileWidth;
     const float secondJumpY = firstClimbY + 128;
+    ctx.addTunnel(Rect(secondJumpX, mountainBaseY, 2 * tileWidth,
+                       secondJumpY - mountainBaseY));
     ctx.addPlatform(Vec2(secondJumpX, secondJumpY - tileHeight), 2, PlatformType::Ice);
 
     // The second climb turns east toward the summit and the hangar.
@@ -47,17 +55,23 @@ void buildZone3(LevelContext& ctx)
     const float secondClimbX = secondJumpRightX + ledgeGap;
     const float secondClimbY = secondJumpY + climbRise;
     ctx.addClimbWall(Vec2(secondWallX, secondJumpY), 2, 1);
-    ctx.addTunnel(Rect(secondWallX - wallInset, secondJumpY,
-                       5 * tileWidth + ledgeGap + 2 * wallInset, climbRise));
+    ctx.addTunnel(Rect(secondWallX - wallInset, mountainBaseY,
+                       5 * tileWidth + ledgeGap + 2 * wallInset, secondClimbY - mountainBaseY));
     ctx.addPlatform(Vec2(secondClimbX, secondClimbY - tileHeight), 5, PlatformType::Rock);
     const float ridgeX = secondClimbX + 5 * tileWidth + 96;
+    ctx.addTunnel(Rect(ridgeX, mountainBaseY, 5 * tileWidth,
+                       secondClimbY - mountainBaseY));
     ctx.addPlatform(Vec2(ridgeX, secondClimbY - tileHeight), 5, PlatformType::Ice);
 
     const float summitX = ridgeX + 5 * tileWidth + 72;
+    ctx.addTunnel(Rect(summitX, mountainBaseY, 3 * tileWidth,
+                       hangarSurfaceY - mountainBaseY));
     ctx.addPlatform(Vec2(summitX, hangarSurfaceY - tileHeight), 3, PlatformType::Rock);
     const float hangarApproachX = roadX - Config::HANGAR_APPROACH_TILES * tileWidth;
     const float summitEndX = summitX + 3 * tileWidth;
     const float islandX = (summitEndX + hangarApproachX - tileWidth) / 2;
+    ctx.addTunnel(Rect(islandX, mountainBaseY, tileWidth,
+                       hangarSurfaceY - mountainBaseY));
     ctx.addPlatform(Vec2(islandX, hangarSurfaceY - tileHeight), 1, PlatformType::Rock);
 
     const float treeOffset = Config::DECOR_SINK + Config::TREE_BOTTOM_PADDING * Config::TREE_SCALE;
@@ -70,6 +84,8 @@ void buildZone3(LevelContext& ctx)
     const float deathY = entryY - 460;
     ctx.addDeathZone(Rect(zoneStartX, 0, roadX - zoneStartX, deathY));
 
+    ctx.addTunnel(Rect(hangarApproachX, mountainBaseY, Config::HANGAR_APPROACH_TILES * tileWidth,
+                       hangarSurfaceY - mountainBaseY));
     ctx.addPlatform(Vec2(hangarApproachX, hangarSurfaceY - tileHeight),
                     Config::HANGAR_APPROACH_TILES, PlatformType::Rock);
     const Vec2 carPark(roadX + Config::HANGAR_CAR_X, hangarSurfaceY);
