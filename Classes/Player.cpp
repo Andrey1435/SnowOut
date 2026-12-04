@@ -89,7 +89,8 @@ void Player::updateMovement(float dt, const InputController& input, PhysicsWorld
     velocity.x = limitSpeedByWalls(velocity.x, dt, world);
     const Movement groundMovement = direction == 0 ? Movement::Idle
         : (_running ? Movement::Run : Movement::Walk);
-    const auto movement = updateVerticalMovement(dt, input.wasPressed(Key::Up), support != 0,
+    const bool jumpRequested = input.isDown(Key::Up) || input.wasPressed(Key::Up);
+    const auto movement = updateVerticalMovement(dt, jumpRequested, support != 0,
                                                  velocity, groundMovement);
     if (_dead) return;
     body->setVelocity(velocity);
@@ -205,7 +206,7 @@ int Player::groundCategory(PhysicsWorld& world) const
     return support;
 }
 
-Player::Movement Player::updateVerticalMovement(float dt, bool jumpPressed, bool hasSupport,
+Player::Movement Player::updateVerticalMovement(float dt, bool jumpRequested, bool hasSupport,
                                                 Vec2& velocity, Movement groundMovement)
 {
     const bool wasGrounded = _grounded;
@@ -222,7 +223,7 @@ Player::Movement Player::updateVerticalMovement(float dt, bool jumpPressed, bool
         }
         _airPeakY = landingY;
 
-        if (jumpPressed)
+        if (jumpRequested)
         {
             SoundManager::getInstance().playSfx(Assets::SFX_JUMP);
             _grounded = false;
