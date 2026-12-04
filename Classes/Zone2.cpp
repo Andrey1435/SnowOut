@@ -58,12 +58,6 @@ void buildZone2(LevelContext& ctx)
     const float secondGapX = tunnelBankX + tunnelBankTiles * tileWidth;
     ctx.addBridge(Vec2(secondGapX, surfaceY), secondBridgePlanks);
 
-    // The lower shelf gives a way back into the tunnel after the bridge collapses.
-    const float returnGapWidth = secondBridgePlanks * plankWidth;
-    const float returnShelfX = secondGapX + (returnGapWidth - 2 * tileWidth) / 2;
-    ctx.addTunnel(Rect(secondGapX, mountainBaseY, returnGapWidth, pitFloorY - mountainBaseY));
-    ctx.addPlatform(Vec2(returnShelfX, pitFloorY - tileHeight), 2, PlatformType::Rock);
-
     const float iceBankX = secondGapX + secondBridgePlanks * plankWidth;
     const float rockBankX = iceBankX + 2 * tileWidth;
     ctx.addTunnel(Rect(iceBankX, mountainBaseY, 4 * tileWidth, surfaceY - mountainBaseY));
