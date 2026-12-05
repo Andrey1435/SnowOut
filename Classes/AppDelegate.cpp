@@ -50,7 +50,7 @@ bool AppDelegate::applicationDidFinishLaunching() {
     auto glview = director->getOpenGLView();
     if(!glview) {
 #if CC_TARGET_PLATFORM == CC_PLATFORM_WIN32
-        glview = GLViewImpl::createWithRect("SnowOut", Rect(0, 0, Config::WINDOW_W, Config::WINDOW_H), 1.0f, true);
+        glview = GLViewImpl::createWithFullScreen("SnowOut");
 #elif (CC_TARGET_PLATFORM == CC_PLATFORM_MAC) || (CC_TARGET_PLATFORM == CC_PLATFORM_LINUX)
         glview = GLViewImpl::createWithRect("SnowOut", Rect(0, 0, Config::WINDOW_W, Config::WINDOW_H));
 #else
@@ -68,9 +68,6 @@ bool AppDelegate::applicationDidFinishLaunching() {
     director->setAnimationInterval(1.0f / Config::DEFAULT_FRAME_RATE);
 
     glview->setDesignResolutionSize(designResolutionSize.width, designResolutionSize.height, ResolutionPolicy::SHOW_ALL);
-#if CC_TARGET_PLATFORM == CC_PLATFORM_WIN32
-    ::ShowWindow(static_cast<GLViewImpl*>(glview)->getWin32Window(), SW_MAXIMIZE);
-#endif
     director->setContentScaleFactor(1);
 
     register_all_packages();
