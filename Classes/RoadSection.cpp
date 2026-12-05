@@ -2,7 +2,7 @@
 #include "Config.h"
 #include "Platform.h"
 #include "Pickup.h"
-#include "Vehicle.h"
+#include "Car.h"
 #include <algorithm>
 
 RoadSection* RoadSection::create(Vec2 left, int tiles)
@@ -104,9 +104,9 @@ bool RoadSection::hitsObstacle(const Rect& before, const Rect& after, const Road
                                   : std::max(enterY, leaveY) >= middle;
 }
 
-int RoadSection::update(float dt, Vehicle* car)
+int RoadSection::update(float dt, Car* car)
 {
-    if (car->getState() != VehicleState::Driving) return 0;
+    if (car->getState() != CarState::Driving) return 0;
 
     const auto before = car->getHitRect();
     car->update(dt);

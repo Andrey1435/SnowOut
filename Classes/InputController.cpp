@@ -21,19 +21,7 @@ Key InputController::mapKey(KeyCode keyCode)
     case KeyCode::KEY_RIGHT_SHIFT: return Key::Run;
     case KeyCode::KEY_E: return Key::Action;
     case KeyCode::KEY_ESCAPE: return Key::Pause;
-    case KeyCode::KEY_F1: return Key::Debug1;
-    case KeyCode::KEY_F2: return Key::Debug2;
-    case KeyCode::KEY_F3: return Key::Debug3;
-    case KeyCode::KEY_F4: return Key::Debug4;
-    case KeyCode::KEY_1: return Key::Debug5;
-    case KeyCode::KEY_2: return Key::Debug6;
-    case KeyCode::KEY_3: return Key::Debug7;
-    case KeyCode::KEY_4: return Key::Debug8;
-    case KeyCode::KEY_LEFT_ARROW: return Key::CameraLeft;
-    case KeyCode::KEY_RIGHT_ARROW: return Key::CameraRight;
-    case KeyCode::KEY_UP_ARROW: return Key::CameraUp;
-    case KeyCode::KEY_DOWN_ARROW: return Key::CameraDown;
-    case KeyCode::KEY_H: return Key::DebugHint;
+    case KeyCode::KEY_H: return Key::Help;
     default: return Key::Unmapped;
     }
 }
@@ -71,7 +59,6 @@ void InputController::onKeyPressed(KeyCode keyCode, cocos2d::Event*)
     if (wasDown) return;
 
     _pressedThisFrame.insert(key);
-    CCLOG("Input key pressed: %d", static_cast<int>(keyCode));
 }
 
 void InputController::onKeyReleased(KeyCode keyCode, cocos2d::Event*)

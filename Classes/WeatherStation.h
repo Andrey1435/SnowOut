@@ -1,17 +1,15 @@
 #ifndef WEATHER_STATION_H
 #define WEATHER_STATION_H
-
 #include "GameObject.h"
 
-class Vehicle;
+class Car;
 
 class WeatherStation : public GameObject
 {
 public:
     static WeatherStation* create(Vec2 position);
-    bool finish(Vehicle* car);
+    bool finish(Car* car);
     void reset() override;
-
 private:
     bool init(Vec2 position);
     float _stopX = 0.0f;

@@ -1,6 +1,5 @@
 #ifndef ICE_WALL_H
 #define ICE_WALL_H
-
 #include "GameObject.h"
 
 class IceWall : public GameObject
@@ -15,12 +14,10 @@ public:
     bool isBroken() const { return _broken; }
     void breakWall();
     void reset() override;
-
 private:
     static IceWall* createWall(Vec2 bottomCenter, int segments, int exitDir);
     bool initWall(Vec2 bottomCenter, int segments, int exitDir);
     Node* addSegment(float bottomY);
-
     Node* _visual = nullptr;
     int _segments = 1;
     int _exitDir = 0;

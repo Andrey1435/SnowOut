@@ -1,7 +1,6 @@
 #include "Platform.h"
 #include "Assets.h"
 #include "Config.h"
-
 USING_NS_CC;
 
 Platform* Platform::create(Vec2 leftBottom, int tiles, PlatformType type, bool solid)

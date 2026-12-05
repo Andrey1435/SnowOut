@@ -1,6 +1,5 @@
 #ifndef CAMPFIRE_H
 #define CAMPFIRE_H
-
 #include "GameObject.h"
 
 class Campfire : public GameObject
@@ -12,10 +11,8 @@ public:
     Rect getWorldRect() const override;
     bool isActivated() const { return _activated; }
     void activate();
-
 private:
     bool init(Vec2 position, int index);
-
     int _index = 0;
     bool _activated = false;
     Node* _visual = nullptr;

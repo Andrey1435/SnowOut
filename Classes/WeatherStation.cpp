@@ -1,7 +1,7 @@
 #include "WeatherStation.h"
 #include "Assets.h"
 #include "Config.h"
-#include "Vehicle.h"
+#include "Car.h"
 
 WeatherStation* WeatherStation::create(Vec2 position)
 {
@@ -56,9 +56,9 @@ bool WeatherStation::init(Vec2 position)
     return true;
 }
 
-bool WeatherStation::finish(Vehicle* car)
+bool WeatherStation::finish(Car* car)
 {
-    if (car->getState() != VehicleState::Driving || car->getPositionX() < _stopX) return false;
+    if (car->getState() != CarState::Driving || car->getPositionX() < _stopX) return false;
 
     car->setPositionX(_stopX);
     car->stop();

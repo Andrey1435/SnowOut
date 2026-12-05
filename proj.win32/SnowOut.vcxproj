@@ -154,9 +154,9 @@ xcopy "$(ProjectDir)..\Resources" "$(OutDir)\Resources\" /D /E /I /F /Y
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="..\Classes\AppDelegate.cpp" />
+    <ClCompile Include="..\Classes\Assets.cpp" />
     <ClCompile Include="..\Classes\MainMenuScene.cpp" />
     <ClCompile Include="..\Classes\GameScene.cpp" />
-    <ClCompile Include="..\Classes\DebugTools.cpp" />
     <ClCompile Include="..\Classes\InputController.cpp" />
     <ClCompile Include="..\Classes\Player.cpp" />
     <ClCompile Include="..\Classes\Pickup.cpp" />
@@ -180,7 +180,7 @@ xcopy "$(ProjectDir)..\Resources" "$(OutDir)\Resources\" /D /E /I /F /Y
     <ClCompile Include="..\Classes\HUD.cpp" />
     <ClCompile Include="..\Classes\Campfire.cpp" />
     <ClCompile Include="..\Classes\SoundManager.cpp" />
-    <ClCompile Include="..\Classes\Vehicle.cpp" />
+    <ClCompile Include="..\Classes\Car.cpp" />
     <ClCompile Include="..\Classes\Hangar.cpp" />
     <ClCompile Include="..\Classes\RoadObstacle.cpp" />
     <ClCompile Include="..\Classes\RoadSection.cpp" />
@@ -196,7 +196,6 @@ xcopy "$(ProjectDir)..\Resources" "$(OutDir)\Resources\" /D /E /I /F /Y
     <ClInclude Include="..\Classes\MainMenuScene.h" />
     <ClInclude Include="..\Classes\GameScene.h" />
     <ClInclude Include="..\Classes\GameObject.h" />
-    <ClInclude Include="..\Classes\DebugTools.h" />
     <ClInclude Include="..\Classes\InputController.h" />
     <ClInclude Include="..\Classes\Player.h" />
     <ClInclude Include="..\Classes\Pickup.h" />
@@ -217,7 +216,7 @@ xcopy "$(ProjectDir)..\Resources" "$(OutDir)\Resources\" /D /E /I /F /Y
     <ClInclude Include="..\Classes\HUD.h" />
     <ClInclude Include="..\Classes\Campfire.h" />
     <ClInclude Include="..\Classes\SoundManager.h" />
-    <ClInclude Include="..\Classes\Vehicle.h" />
+    <ClInclude Include="..\Classes\Car.h" />
     <ClInclude Include="..\Classes\Hangar.h" />
     <ClInclude Include="..\Classes\RoadObstacle.h" />
     <ClInclude Include="..\Classes\RoadSection.h" />

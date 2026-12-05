@@ -1,6 +1,5 @@
 #ifndef ROAD_OBSTACLE_H
 #define ROAD_OBSTACLE_H
-
 #include "GameObject.h"
 
 enum class ObstacleType { IceWall, Tree };
@@ -15,7 +14,6 @@ public:
     bool isIceWall() const { return _type == ObstacleType::IceWall; }
     void shatter();
     void reset() override;
-
 private:
     bool init(ObstacleType type, int lane, Vec2 position);
     ObstacleType _type = ObstacleType::Tree;

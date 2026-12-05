@@ -6,7 +6,6 @@
 #include <algorithm>
 #include <cmath>
 #include "PlayerAnimations.h"
-
 USING_NS_CC;
 
 static const float WALL_GAP = 0.5f;

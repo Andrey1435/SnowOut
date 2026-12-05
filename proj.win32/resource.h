@@ -28,8 +28,6 @@
 //
 
 #define IDS_PROJNAME                100
-#define IDR_TESTJS    100
-
 #define ID_FILE_NEW_WINDOW            32771
 
 // Next default values for new objects
@@ -41,4 +39,5 @@
 #define _APS_NEXT_SYMED_VALUE        101
 #define _APS_NEXT_COMMAND_VALUE        32775
 #endif
+
 #endif

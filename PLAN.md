@@ -131,7 +131,7 @@
 - Чекпойнт зони 4 активується, коли гравець сідає в машину. Багаття біля початку дороги стоїть для візуальної єдності.
 - Під час лазіння на верхньому краю стіни, при утриманні W, персонажа виштовхує вгору й убік (напрям задається для кожної стіни в коді зони), і він стає на платформу над стіною.
 - Після перемоги збереження стирається.
-- У Debug-збірці є клавіші для тестування (розділ 4, етап 0.5).
+- У версії для здачі тестові клавіші, вільну камеру, відображення фізичних тіл і статистику FPS прибрано. Згадки в етапах розробки описують попередні перевірки.
 - Іконки здоров'я й енергії, поки ваших немає: тимчасово `ui_warmth.png` для здоров'я і `ui_fuel.png` для енергії.
 
 ---
@@ -206,13 +206,12 @@ enum PhysicsCategory : int { CAT_PLAYER = 1, CAT_GROUND = 2, CAT_ICE = 4, CAT_WA
   - `Node* _world`;
   - `LevelContext* _level`;
   - `Player* _player`;
-  - `Vehicle* _vehicle`;
+  - `Car* _car`;
   - `HUD* _hud`;
   - `Background* _background`;
   - `SnowEffect* _snow`;
   - `CameraController* _camera`;
   - `InputController* _input`;
-  - `DebugTools* _debug` (тільки Debug);
   - `GameMode _mode` (`OnFoot`, `EnteringCar`, `Driving`, `Victory`);
   - `int _activeCheckpoint`;
   - `int _currentZone`;
@@ -231,7 +230,7 @@ enum PhysicsCategory : int { CAT_PLAYER = 1, CAT_GROUND = 2, CAT_ICE = 4, CAT_WA
   - `tryInteract()` (клавіша E);
   - `beginEnterCar()`;
   - `startDrivingAtRoadStart()`;
-  - `onVehicleCrashed()`;
+  - `onCarCrashed()`;
   - `onReachedStation()`.
 - Зв'язки: володіє всіма об'єктами. Інші класи повідомляють про події через `std::function` колбеки, а не через прямі виклики `GameScene`.
 
@@ -247,12 +246,12 @@ enum PhysicsCategory : int { CAT_PLAYER = 1, CAT_GROUND = 2, CAT_ICE = 4, CAT_WA
   - `attach(Node* owner)`;
   - `bool isDown(Key)`, `bool wasPressed(Key)`;
   - `void endFrame()`, що очищає `_pressedThisFrame`.
-- `enum class Key { Left, Right, Up, Down, Run, Action, Pause, Debug1..Debug8 }`. Відображення:
+- `enum class Key { Left, Right, Up, Down, Run, Action, Pause, Help }`. Відображення:
   - A → Left, D → Right, W → Up, S → Down;
   - `KEY_LEFT_SHIFT`/`KEY_RIGHT_SHIFT` → Run;
   - E → Action;
   - `KEY_ESCAPE` → Pause;
-  - F1–F4 і 1–4 → Debug.
+  - H → Help, відкрити або закрити інструкцію з керування.
 - Перевірити, що працює з українською розкладкою: GLFW повертає фізичні клавіші.
 
 **`CameraController`**
@@ -298,13 +297,6 @@ enum PhysicsCategory : int { CAT_PLAYER = 1, CAT_GROUND = 2, CAT_ICE = 4, CAT_WA
 **`SoundManager`** (сінглтон)
 - Функції: `getInstance()`, `playMusic(const char* path, bool loop=true)`, `stopMusic()`, `playSfx(const char* path)`, `setVolume(float)`.
 - Перевіряє `FileUtils::isFileExist`; відсутній файл логує один раз і пропускає. Використовує `cocos2d::experimental::AudioEngine`.
-
-**`DebugTools`** (тільки при `COCOS2D_DEBUG`)
-- F1: показати/сховати фізичні тіла (`setDebugDrawMask`).
-- F2: вільна камера стрілками.
-- F3: видати льодоруб і кішки.
-- F4: одразу перейти до водіння.
-- 1–4: телепорт на чекпойнт 0–3.
 
 ### 2.4 Рівень
 
@@ -427,10 +419,10 @@ enum PhysicsCategory : int { CAT_PLAYER = 1, CAT_GROUND = 2, CAT_ICE = 4, CAT_WA
 
 ### 2.6 Машина й дорога
 
-**`Vehicle : cocos2d::Node`**
+**`Car : cocos2d::Node`**
 - Позиція = низ по центру.
-- `enum class VehicleState { Parked, Cutscene, Driving, Crashed, Stopped }`.
-- Поля: `Sprite* _body`, `Sprite* _wheels[2]`, `Sprite* _headlight` (`BlendFunc::ADDITIVE`, opacity ~180), `int _lane` (0 нижня, 1 верхня), `bool _switching`, `float _speed`, `VehicleState _state`.
+- `enum class CarState { Parked, Cutscene, Driving, Crashed, Stopped }`.
+- Поля: `Sprite* _body`, `Sprite* _wheels[2]`, `Sprite* _headlight` (`BlendFunc::ADDITIVE`, opacity ~180), `int _lane` (0 нижня, 1 верхня), `bool _switching`, `float _speed`, `CarState _state`.
 - Функції:
   - `create()`;
   - `void update(float dt)`: рух по X зі `_speed`, оберт коліс `angle += speed*dt / radius`;
@@ -451,7 +443,7 @@ enum PhysicsCategory : int { CAT_PLAYER = 1, CAT_GROUND = 2, CAT_ICE = 4, CAT_WA
 - Будує дві смуги з тайлів `platform_rock` (верхня смуга з меншим z, щоб була «позаду»).
 - Функції:
   - `addObstacle(ObstacleType, int lane, float x)`;
-  - `void update(float dt, Vehicle* car)`: при перетині з неруйнованою перешкодою на смузі машини — для IceWall `random 0..1 < ICE_WALL_BREAK_CHANCE` → `shatter()`, інакше колбек `onCrash`; для Tree завжди `onCrash`;
+  - `void update(float dt, Car* car)`: при перетині з неруйнованою перешкодою на смузі машини — для IceWall `random 0..1 < ICE_WALL_BREAK_CHANCE` → `shatter()`, інакше колбек `onCrash`; для Tree завжди `onCrash`;
   - `void resetAll()`;
   - `Vec2 getStartPos()`.
 - Колбек `std::function<void()> onCrash`.
@@ -460,16 +452,15 @@ enum PhysicsCategory : int { CAT_PLAYER = 1, CAT_GROUND = 2, CAT_ICE = 4, CAT_WA
 ```
 AppDelegate → MainMenuScene → GameScene → VictoryScene → MainMenuScene
 GameScene
- ├─ InputController  (Player, Vehicle, HUD/пауза читають клавіші через нього)
+ ├─ InputController  (Player, Car, HUD/пауза читають клавіші через нього)
  ├─ LevelContext ← LevelBuilder ← Zone1..4.cpp
  │    ├─ Platform, IceWall, Pickup, Campfire, Icicle, Spikes, CollapsingBridge (GameObject)
  │    ├─ Hangar, WeatherStation (GameObject)
  │    └─ RoadSection → RoadObstacle (GameObject)
  ├─ Player → PlayerAnimations
- ├─ Vehicle
- ├─ CameraController (ціль: Player або Vehicle)
+ ├─ Car
+ ├─ CameraController (ціль: Player або Car)
  ├─ Background, SnowEffect, HUD (щокадру ставляться в позицію камери)
- ├─ DebugTools (Debug)
  └─ SaveSystem, SoundManager (статичні/сінглтон, доступні всім)
 ```
 
@@ -511,9 +502,9 @@ GameScene
 | `res/Scene_3/hangar_gate.png` | 160×320 | `Hangar` (ворота) |
 | `res/Scene_4/bg_z4_*` | 1920×1080 | `Background` зона 4; фон `VictoryScene` |
 | `res/Scene_4/weather_station.png` | 512×400 | `WeatherStation`; `VictoryScene` |
-| `res/Car/car_body.png` | 640×300 | `Vehicle` |
-| `res/Car/car_wheel.png` | 192×192 | `Vehicle` (2 колеса, обертаються) |
-| `res/Car/car_headlight.png` | 700×300 | `Vehicle` (фари, additive) |
+| `res/Car/car_body.png` | 640×300 | `Car` |
+| `res/Car/car_wheel.png` | 192×192 | `Car` (2 колеса, обертаються) |
+| `res/Car/car_headlight.png` | 700×300 | `Car` (фари, additive) |
 | `res/UI/ui_bar_bg.png`, `ui_bar_fill.png` | 300×36, 292×28 | `HUD`: шкали здоров'я й енергії |
 | `res/UI/ui_button_pause/resume/restart.png` | 64×64 | `HUD`: кнопки |
 | `res/UI/ui_warmth.png` | 64×64 | Шкали тепла немає; тимчасова іконка здоров'я |
@@ -750,33 +741,33 @@ GameScene
 ### Етап 8. Ангар і пересадка
 
 **8.1 Ангар**
-- Що: `Hangar` (будівля, ворота з тілом); `Vehicle` у стані Parked (тільки вигляд: корпус, колеса, фари); каністра `item_fuel` поруч; підказки біля машини.
-- Файли: нові `Hangar.h/.cpp`, `Vehicle.h/.cpp`; `Zone3.cpp`, `GameScene.cpp`.
+- Що: `Hangar` (будівля, ворота з тілом); `Car` у стані Parked (тільки вигляд: корпус, колеса, фари); каністра `item_fuel` поруч; підказки біля машини.
+- Файли: нові `Hangar.h/.cpp`, `Car.h/.cpp`; `Zone3.cpp`, `GameScene.cpp`.
 - Залежить від: 7.3, 5.1.
 - Перевірка: ангар з машиною всередині, ворота закриті й тверді. Каністра підбирається, після цього з'являється підказка «E — сісти в машину».
 
 **8.2 Сісти й вибити ворота**
 - Що: E → гравець ховається (`setInCar(true)`, тіло вимкнено), машина рушає, `smashGate()`, доїжджає до `road->getStartPos()`, активується чекпойнт 3, збереження, `_mode = Driving`. Камера стежить за машиною.
-- Файли: `GameScene.cpp`, `Hangar.cpp`, `Vehicle.cpp`.
+- Файли: `GameScene.cpp`, `Hangar.cpp`, `Car.cpp`.
 - Залежить від: 8.1, 9.2 (позиція початку дороги; до 9.2 використовувати тимчасову точку).
 - Перевірка: після E машина вибиває ворота і їде. Вихід з гри і «Продовжити» → старт у машині на початку дороги.
 
 ### Етап 9. Водіння (зона 4)
 
 **9.1 Машина їде**
-- Що: `Vehicle::update` (постійна швидкість, оберт коліс), F4 у `DebugTools` ставить машину на початок дороги в режимі Driving.
-- Файли: `Vehicle.cpp`, `DebugTools.cpp`, `GameScene.cpp`.
-- Залежить від: 1.3 (потрібна тільки камера, тому можна робити паралельно з етапами 2–7). Якщо `Vehicle.h/.cpp` ще немає, їх створює це завдання, а 8.1 тільки використовує.
+- Що: `Car::update` (постійна швидкість, оберт коліс), F4 у `DebugTools` ставить машину на початок дороги в режимі Driving.
+- Файли: `Car.cpp`, `DebugTools.cpp`, `GameScene.cpp`.
+- Залежить від: 1.3 (потрібна тільки камера, тому можна робити паралельно з етапами 2–7). Якщо `Car.h/.cpp` ще немає, їх створює це завдання, а 8.1 тільки використовує.
 - Перевірка: F4 → машина їде вправо, колеса крутяться, фари світять, камера стежить.
 
 **9.2 Дорога і смуги**
 - Що: `RoadSection` (2 смуги з `platform_rock`), W/S перемикають смугу, побудова дороги в `Zone4.cpp`, багаття 3 біля початку дороги (декор + точка чекпойнта).
-- Файли: нові `RoadSection.h/.cpp`; `Zone4.cpp`, `GameScene.cpp`, `Vehicle.cpp`.
+- Файли: нові `RoadSection.h/.cpp`; `Zone4.cpp`, `GameScene.cpp`, `Car.cpp`.
 - Залежить від: 9.1.
 - Перевірка: W/S плавно перемикають смугу. Повторне натискання під час переходу ігнорується. Дорога безперервна до кінця.
 
 **9.3 Перешкоди**
-- Що: `RoadObstacle` (`ice_wall`, `tree`), зіткнення, шанс 70/30, `crash()` → `onVehicleCrashed` → респавн на початку дороги, `resetAll`. Розставити перешкоди по всій дорозі (обидві смуги, з проміжками, щоб їх можна було об'їхати).
+- Що: `RoadObstacle` (`ice_wall`, `tree`), зіткнення, шанс 70/30, `crash()` → `onCarCrashed` → респавн на початку дороги, `resetAll`. Розставити перешкоди по всій дорозі (обидві смуги, з проміжками, щоб їх можна було об'їхати).
 - Файли: нові `RoadObstacle.h/.cpp`; `RoadSection.cpp`, `Zone4.cpp`, `GameScene.cpp`.
 - Залежить від: 9.2, 4.2.
 - Перевірка: удар у дерево → завжди поломка й респавн. Удар у крижану стіну приблизно в 7 із 10 випадків її розбиває (перевірити ~10 разів). Після респавну всі перешкоди на місці.

@@ -4,7 +4,6 @@
 #include "Campfire.h"
 #include "CameraController.h"
 #include "Config.h"
-#include "DebugTools.h"
 #include "LevelBuilder.h"
 #include "Hangar.h"
 #include "HUD.h"
@@ -19,10 +18,9 @@
 #include "SnowEffect.h"
 #include "SoundManager.h"
 #include "Strings.h"
-#include "Vehicle.h"
+#include "Car.h"
 #include "VictoryScene.h"
 #include "WeatherStation.h"
-
 USING_NS_CC;
 
 static constexpr const char* RESPAWN_KEY = "respawn";
@@ -66,12 +64,12 @@ bool GameScene::init(const SaveData& save)
     _level = new LevelContext();
     _level->world = _world;
     LevelBuilder::build(*_level, save);
-    _vehicle = Vehicle::create();
-    if (!_vehicle) return false;
-    _world->addChild(_vehicle);
-    if (_level->hangar) _vehicle->placeAt(_level->hangar->getCarParkPos(), 0);
-    else _vehicle->setVisible(false);
-    _level->road->onCrash = [this]() { onVehicleCrashed(); };
+    _car = Car::create();
+    if (!_car) return false;
+    _world->addChild(_car);
+    if (_level->hangar) _car->placeAt(_level->hangar->getCarParkPos(), 0);
+    else _car->setVisible(false);
+    _level->road->onCrash = [this]() { onCarCrashed(); };
 
     if (save.exists)
     {
@@ -130,12 +128,6 @@ bool GameScene::init(const SaveData& save)
     _input = new InputController();
     _input->attach(this);
 
-#if COCOS2D_DEBUG > 0
-    _debug = DebugTools::create(this, _camera, _level->worldBounds, _input, _player);
-    _debug->onStartDriving = [this]() { startDrivingAtRoadStart(); };
-    addChild(_debug);
-#endif
-
     if (_activeCheckpoint == Config::DRIVING_CHECKPOINT) startDrivingAtRoadStart();
     _hud->updateView(_camera->getViewOrigin());
     updateView(true);
@@ -160,22 +152,17 @@ void GameScene::onExit()
 
 void GameScene::update(float dt)
 {
-    if (_input->wasPressed(Key::Pause) && !_hud->cancelConfirmation() && !_hud->closeHint())
-        setPaused(!_paused);
-
-#if COCOS2D_DEBUG > 0
-    if (_input->wasPressed(Key::DebugHint))
+    if (_input->wasPressed(Key::Pause))
     {
-        if (!_hud->closeHint() && !_paused)
-            _hud->openHint(Str::HINT_PAUSE);
+        if (!_hud->cancelConfirmation() && !_hud->closeHelp()) setPaused(!_paused);
     }
-#endif
+    else if (_input->wasPressed(Key::Help))
+    {
+        if (!_hud->closeHelp() && !_paused) _hud->openHelp();
+    }
 
     if (!_paused)
     {
-#if COCOS2D_DEBUG > 0
-        _debug->update(dt);
-#endif
         if (_mode == GameMode::OnFoot && !_player->isDead())
         {
             const auto climbWall = _level->findClimbWall(_player->getBodyRect());
@@ -212,11 +199,8 @@ bool GameScene::updateHangarInteraction()
     _player->setInCar(true);
     _hud->setInCar(true);
     _hud->setPrompt("");
-    _vehicle->startDriving(Config::CAR_SPEED, VehicleState::Cutscene);
-#if COCOS2D_DEBUG > 0
-    _debug->stopFreeCamera();
-#endif
-    _camera->setTarget(_vehicle);
+    _car->startDriving(Config::CAR_SPEED, CarState::Cutscene);
+    _camera->setTarget(_car);
     SoundManager::getInstance().startEngine();
     return true;
 }
@@ -226,9 +210,9 @@ void GameScene::updateDriving(float dt)
     auto road = _level->road;
     if (_mode == GameMode::EnteringCar)
     {
-        _vehicle->update(dt);
-        _level->hangar->updateGate(_vehicle->getHitRect());
-        if (_vehicle->getPositionX() < road->getStartPos().x) return;
+        _car->update(dt);
+        _level->hangar->updateGate(_car->getHitRect());
+        if (_car->getPositionX() < road->getStartPos().x) return;
 
         _activeCheckpoint = Config::DRIVING_CHECKPOINT;
         if (auto campfire = _level->getCheckpoint(_activeCheckpoint)) campfire->activate();
@@ -237,30 +221,30 @@ void GameScene::updateDriving(float dt)
         saveProgress(Str::PROGRESS_SAVED);
         return;
     }
-    if (_mode != GameMode::Driving || _vehicle->getState() != VehicleState::Driving) return;
+    if (_mode != GameMode::Driving || _car->getState() != CarState::Driving) return;
 
     const int laneChange = static_cast<int>(_input->wasPressed(Key::Up))
                          - static_cast<int>(_input->wasPressed(Key::Down));
-    if (laneChange != 0) _vehicle->switchLane(laneChange, road->getLaneY(0), road->getLaneY(1));
+    if (laneChange != 0) _car->switchLane(laneChange, road->getLaneY(0), road->getLaneY(1));
     const float drivingTime = std::min(dt, _carFuel / Config::CAR_FUEL_USE_PER_SECOND);
     _carFuel = std::max(0.0f, _carFuel - drivingTime * Config::CAR_FUEL_USE_PER_SECOND);
-    const int cans = road->update(drivingTime, _vehicle);
+    const int cans = road->update(drivingTime, _car);
     if (cans > 0)
     {
         _carFuel = std::min(Config::CAR_FUEL_MAX, _carFuel + cans * Config::CAR_FUEL_PER_CAN);
         _hud->showMessage(Str::CAR_REFUELED, Config::HUD_MESSAGE_TIME);
     }
     _hud->setFuel(_carFuel / Config::CAR_FUEL_MAX);
-    if (_vehicle->getState() != VehicleState::Driving) return;
-    if (_level->station->finish(_vehicle))
+    if (_car->getState() != CarState::Driving) return;
+    if (_level->station->finish(_car))
     {
         onVictory();
     }
     else if (_carFuel <= 0.0f)
     {
-        _vehicle->crash();
+        _car->crash();
         _hud->showMessage(Str::CAR_OUT_OF_FUEL, Config::HUD_MESSAGE_TIME);
-        onVehicleCrashed();
+        onCarCrashed();
     }
 }
 
@@ -309,7 +293,7 @@ void GameScene::setPaused(bool paused)
     _input->reset();
     auto& sound = SoundManager::getInstance();
     if (paused) sound.stopEngine();
-    else if (_vehicle->getState() == VehicleState::Cutscene || _vehicle->getState() == VehicleState::Driving)
+    else if (_car->getState() == CarState::Cutscene || _car->getState() == CarState::Driving)
         sound.startEngine();
     getPhysicsWorld()->setSpeed(paused ? 0.0f : 1.0f);
     pauseSubtree(_world, paused);
@@ -343,18 +327,15 @@ void GameScene::respawn()
     SoundManager::getInstance().stopEngine();
     if (_level->hangar)
     {
-        _vehicle->placeAt(_level->hangar->getCarParkPos(), 0);
-        _vehicle->setVisible(true);
+        _car->placeAt(_level->hangar->getCarParkPos(), 0);
+        _car->setVisible(true);
     }
-    else _vehicle->setVisible(false);
+    else _car->setVisible(false);
     _mode = GameMode::OnFoot;
     _player->respawnAt(checkpointPosition());
     _hud->setInCar(false);
     _hud->setHealth(_player->healthRatio());
     _hud->setEnergy(_player->energyRatio());
-#if COCOS2D_DEBUG > 0
-    _debug->stopFreeCamera();
-#endif
     _camera->setTarget(_player);
     _camera->snapTo();
 }
@@ -416,9 +397,9 @@ void GameScene::startDrivingAtRoadStart()
     _level->road->resetAll();
     _level->station->reset();
     _player->setInCar(true);
-    _vehicle->setVisible(true);
-    _vehicle->placeAt(_level->road->getStartPos(), 0);
-    _vehicle->startDriving(Config::CAR_SPEED);
+    _car->setVisible(true);
+    _car->placeAt(_level->road->getStartPos(), 0);
+    _car->startDriving(Config::CAR_SPEED);
     _mode = GameMode::Driving;
     _hud->setInCar(true);
     _carFuel = Config::CAR_FUEL_MAX;
@@ -431,14 +412,11 @@ void GameScene::startDrivingAtRoadStart()
         sound.playMusic(Assets::MUSIC_DRIVE);
         sound.startEngine();
     }
-#if COCOS2D_DEBUG > 0
-    _debug->stopFreeCamera();
-#endif
-    _camera->setTarget(_vehicle);
+    _camera->setTarget(_car);
     _camera->snapTo();
 }
 
-void GameScene::onVehicleCrashed()
+void GameScene::onCarCrashed()
 {
     SoundManager::getInstance().stopEngine();
     _hud->setHealth(0.0f);

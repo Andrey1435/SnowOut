@@ -10,7 +10,6 @@
 #include "RoadSection.h"
 #include "Spikes.h"
 #include "Wall.h"
-
 USING_NS_CC;
 
 Platform* LevelContext::addPlatform(Vec2 leftBottom, int tiles, PlatformType type)

@@ -2,7 +2,6 @@
 #include "Assets.h"
 #include "Config.h"
 #include "SoundManager.h"
-
 USING_NS_CC;
 
 CollapsingBridge* CollapsingBridge::create(Vec2 leftTop, int planks)

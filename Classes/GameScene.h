@@ -1,22 +1,19 @@
 #ifndef GAME_SCENE_H
 #define GAME_SCENE_H
-
 #include "cocos2d.h"
 #include "SaveSystem.h"
-
 USING_NS_CC;
 
 class Background;
 class Campfire;
 class CameraController;
-class DebugTools;
 class HUD;
 class InputController;
 class LevelContext;
 class Player;
 class Pickup;
 class SnowEffect;
-class Vehicle;
+class Car;
 
 class GameScene : public Scene
 {
@@ -27,10 +24,8 @@ public:
     void onEnter() override;
     void onExit() override;
     virtual void update(float dt) override;
-
 private:
     enum class GameMode { OnFoot, EnteringCar, Driving, Victory };
-
     void updateView(bool instant);
     void updateWallInteraction();
     bool updateHangarInteraction();
@@ -44,9 +39,8 @@ private:
     void onPickupTouched(Pickup* pickup);
     void saveProgress(const char* message) const;
     void startDrivingAtRoadStart();
-    void onVehicleCrashed();
+    void onCarCrashed();
     void onVictory();
-
     Node* _world = nullptr;
     LevelContext* _level = nullptr;
     CameraController* _camera = nullptr;
@@ -55,17 +49,13 @@ private:
     HUD* _hud = nullptr;
     InputController* _input = nullptr;
     Player* _player = nullptr;
-    Vehicle* _vehicle = nullptr;
+    Car* _car = nullptr;
     GameMode _mode = GameMode::OnFoot;
     bool _paused = false;
     bool _hasFuel = false;
     float _carFuel = 0.0f;
     int _activeCheckpoint = 0;
     int _currentZone = 0;
-
-#if COCOS2D_DEBUG > 0
-    DebugTools* _debug = nullptr;
-#endif
 };
 
 #endif

@@ -3,7 +3,6 @@
 #include "Config.h"
 #include "cocos2d.h"
 #include <set>
-
 USING_NS_CC;
 
 namespace

@@ -1,6 +1,5 @@
 #include "SaveSystem.h"
 #include "cocos2d.h"
-
 USING_NS_CC;
 
 static const char* KEY_EXISTS = "save_exists";

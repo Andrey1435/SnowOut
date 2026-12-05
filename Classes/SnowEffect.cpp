@@ -1,10 +1,9 @@
 #include "SnowEffect.h"
 #include "Assets.h"
 #include "Config.h"
-
 USING_NS_CC;
 
-static const float PREWARM_STEP = 0.1;
+static const float PREWARM_STEP = 0.1f;
 
 bool SnowEffect::init()
 {
@@ -37,7 +36,7 @@ void SnowEffect::setupParticles()
     _particles->setStartSizeVar(Config::SNOW_SIZE_VAR);
     _particles->setStartSpinVar(Config::SNOW_SPIN_VAR);
     _particles->setEndSpinVar(Config::SNOW_SPIN_VAR);
-    _particles->setEndColor(Color4F(Color3B::WHITE, 0.2));
+    _particles->setEndColor(Color4F(Color3B::WHITE, 0.2f));
 }
 
 void SnowEffect::setupTexture()

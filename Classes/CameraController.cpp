@@ -1,6 +1,5 @@
 #include "CameraController.h"
 #include "Config.h"
-
 USING_NS_CC;
 
 static const Vec2 HALF_VIEW(Config::DESIGN_W / 2, Config::DESIGN_H / 2);
