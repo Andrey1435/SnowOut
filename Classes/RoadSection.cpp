@@ -65,9 +65,10 @@ void RoadSection::addObstacle(ObstacleType type, int lane, float x)
 
 void RoadSection::addFuelCan(int lane, float x)
 {
-    const auto y = _laneY[lane] + Config::ITEM_TRIGGER_SIZE / 2;
+    const float y = _laneY[lane] - Config::ROAD_FRONT_MARGIN + Config::ROAD_LANE_WIDTH / 2;
     auto can = Pickup::create(PickupType::Fuel, Vec2(x, y));
     if (!can) return;
+    can->setScale(Config::ROAD_FUEL_CAN_SCALE);
     addChild(can, 1 - lane);
     _fuelCans.push_back(can);
 }

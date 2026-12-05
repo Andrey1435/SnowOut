@@ -195,6 +195,7 @@ namespace Config
     constexpr float VICTORY_BUTTON_W = 480.0f, VICTORY_BUTTON_H = 96.0f;
     constexpr float ROAD_LANE_WIDTH = 180.0f;
     constexpr float ROAD_FRONT_MARGIN = 28.0f;
+    constexpr float ROAD_FUEL_CAN_SCALE = 1.25f;
     constexpr float ROAD_MARK_WIDTH = 4.0f, ROAD_DASH_LENGTH = 64.0f, ROAD_DASH_GAP = 48.0f;
     constexpr float ROAD_OBSTACLE_VISUAL_H = ROAD_LANE_WIDTH - ROAD_FRONT_MARGIN - ROAD_MARK_WIDTH * 2;
 }
