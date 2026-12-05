@@ -63,10 +63,10 @@ bool Hangar::canEnter(const Rect& player) const
     return interaction.intersectsRect(player);
 }
 
-void Hangar::updateGate(const Rect& vehicle)
+void Hangar::updateGate(const Rect& car)
 {
     const float gateLeft = getPositionX() + _gateStart.x - Config::HANGAR_GATE_W / 2;
-    if (vehicle.getMaxX() >= gateLeft) smashGate();
+    if (car.getMaxX() >= gateLeft) smashGate();
 }
 
 void Hangar::smashGate()

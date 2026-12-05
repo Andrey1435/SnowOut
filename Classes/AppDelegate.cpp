@@ -1,7 +1,6 @@
 #include "AppDelegate.h"
 #include "Config.h"
 #include "MainMenuScene.h"
-
 #define USE_AUDIO_ENGINE 1
 
 #if USE_AUDIO_ENGINE && USE_SIMPLE_AUDIO_ENGINE
@@ -59,11 +58,7 @@ bool AppDelegate::applicationDidFinishLaunching() {
         director->setOpenGLView(glview);
     }
 
-#if COCOS2D_DEBUG > 0
-    director->setDisplayStats(true);
-#else
     director->setDisplayStats(false);
-#endif
 
     director->setAnimationInterval(1.0f / Config::DEFAULT_FRAME_RATE);
 

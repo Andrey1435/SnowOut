@@ -12,7 +12,7 @@ void buildZone2(LevelContext& ctx)
     const float tileWidth = Config::PLATFORM_TILE_W;
     const float tileHeight = Config::PLATFORM_TILE_H;
     const float plankWidth = 160 * Config::PLANK_SCALE;
-    const float icicleMountOverlap = 11;
+    const float icicleMountOverlap = 11.0f;
 
     const Rect zone1Exit = ctx.platforms.back()->getWorldRect();
     const float entryX = zone1Exit.getMaxX();
@@ -32,7 +32,7 @@ void buildZone2(LevelContext& ctx)
     ctx.addBridge(Vec2(firstGapX, surfaceY), firstBridgePlanks);
 
     const float firstGapWidth = firstBridgePlanks * plankWidth;
-    const float pitDepth = 144;
+    const float pitDepth = 144.0f;
     const float pitFloorX = firstGapX + (firstGapWidth - tileWidth) / 2;
     const float pitFloorY = surfaceY - pitDepth;
     ctx.addTunnel(Rect(pitFloorX, mountainBaseY, tileWidth, pitFloorY - mountainBaseY));
@@ -42,7 +42,7 @@ void buildZone2(LevelContext& ctx)
     const int tunnelBankTiles = 5;
     const float tunnelBankX = firstGapX + firstBridgePlanks * plankWidth;
     const float tunnelX = tunnelBankX + 440;
-    const float tunnelHeight = 176;
+    const float tunnelHeight = 176.0f;
     const int tunnelRoofTiles = 3;
     ctx.addTunnel(Rect(tunnelBankX, mountainBaseY, tunnelBankTiles * tileWidth, surfaceY - mountainBaseY));
     ctx.addPlatform(Vec2(tunnelBankX, floorY), tunnelBankTiles, PlatformType::Rock);
@@ -72,8 +72,8 @@ void buildZone2(LevelContext& ctx)
     ctx.addBreakableWall(Vec2(rockBankX + 325, surfaceY));
 
     const float ledgeRise = (exitSurfaceY - surfaceY) / 4;
-    const float ledgeGap = 8;
-    const float wallInset = 32;
+    const float ledgeGap = 8.0f;
+    const float wallInset = 32.0f;
     const float treeOffset = Config::DECOR_SINK + Config::TREE_BOTTOM_PADDING * Config::TREE_SCALE;
     const float pileOffset = Config::DECOR_SINK + Config::SNOW_PILE_BOTTOM_PADDING * Config::SNOW_PILE_SCALE;
 

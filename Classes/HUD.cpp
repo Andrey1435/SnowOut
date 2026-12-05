@@ -5,7 +5,6 @@
 #include "Strings.h"
 #include "ui/UIScale9Sprite.h"
 #include <set>
-
 USING_NS_CC;
 
 namespace
@@ -136,14 +135,14 @@ bool HUD::init()
               center + buttonStep / 2, Assets::UI_BUTTON_CANCEL_SELECTED)
         ->addClickEventListener([this](Ref*) { cancelConfirmation(); });
 
-    _hintOverlay = LayerColor::create(shade, Config::DESIGN_W, Config::DESIGN_H);
-    addChild(_hintOverlay, 1);
-    _hintModalLabel = makeLabel("", Config::HUD_HINT_FONT);
-    _hintModalLabel->setAlignment(TextHAlignment::CENTER);
-    _hintModalLabel->setPosition(center);
-    _hintModalLabel->enableOutline(Color4B::BLACK, 2);
-    _hintOverlay->addChild(_hintModalLabel);
-    _hintOverlay->setVisible(false);
+    _helpOverlay = LayerColor::create(shade, Config::DESIGN_W, Config::DESIGN_H);
+    auto help = makeLabel(Str::HELP_CONTROLS, Config::HUD_HINT_FONT);
+    help->setAlignment(TextHAlignment::CENTER);
+    help->setPosition(center);
+    help->enableOutline(Color4B::BLACK, 2);
+    _helpOverlay->addChild(help);
+    _helpOverlay->setVisible(false);
+    addChild(_helpOverlay, 1);
 
     setPausedView(false);
     return true;
@@ -264,11 +263,10 @@ void HUD::updateView(Vec2 viewOrigin)
 void HUD::setPausedView(bool paused)
 {
     const bool confirming = _confirmation != Confirmation::None;
-    const bool hint = _hintOverlay->isVisible();
-    _gameControls->setVisible(!paused && !confirming && !hint);
-    _pauseOverlay->setVisible(paused && !confirming && !hint);
+    const bool showingHelp = _helpOverlay->isVisible();
+    _gameControls->setVisible(!paused && !confirming && !showingHelp);
+    _pauseOverlay->setVisible(paused && !confirming && !showingHelp);
     _confirmationOverlay->setVisible(confirming);
-    _hintOverlay->setVisible(hint);
     if (paused) _hint->pause();
     else _hint->resume();
 }
@@ -291,21 +289,17 @@ bool HUD::cancelConfirmation()
     return true;
 }
 
-void HUD::openHint(const std::string& text)
+void HUD::openHelp()
 {
-    if (_hintOverlay->isVisible()) return;
-    _hintModalLabel->setString(text);
-    _hintOverlay->setVisible(true);
+    _helpOverlay->setVisible(true);
     if (onPause) onPause();
-    setPausedView(true);
 }
 
-bool HUD::closeHint()
+bool HUD::closeHelp()
 {
-    if (!_hintOverlay->isVisible()) return false;
-    _hintOverlay->setVisible(false);
+    if (!_helpOverlay->isVisible()) return false;
+    _helpOverlay->setVisible(false);
     if (onResume) onResume();
-    setPausedView(false);
     return true;
 }
 

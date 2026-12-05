@@ -2,7 +2,6 @@
 #include "Assets.h"
 #include "Config.h"
 #include "SoundManager.h"
-
 USING_NS_CC;
 
 Icicle* Icicle::create(Vec2 top, float groundY)

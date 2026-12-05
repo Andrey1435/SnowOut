@@ -1,7 +1,6 @@
 #include "Background.h"
 #include "Assets.h"
 #include "Config.h"
-
 USING_NS_CC;
 
 bool Background::init()

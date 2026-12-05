@@ -5,7 +5,6 @@
 #include "SaveSystem.h"
 #include "SoundManager.h"
 #include "Strings.h"
-
 USING_NS_CC;
 
 Scene* MainMenuScene::createScene()
@@ -57,7 +56,7 @@ void MainMenuScene::addTitle()
     addChild(title);
 }
 
-ui::Button* MainMenuScene::addButton(const string& text, float y)
+ui::Button* MainMenuScene::addButton(const std::string& text, float y)
 {
     auto button = ui::Button::create(Assets::UI_BAR_BG);
     button->setScale9Enabled(true);

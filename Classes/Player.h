@@ -1,6 +1,5 @@
 #ifndef PLAYER_H
 #define PLAYER_H
-
 #include "cocos2d.h"
 #include "Config.h"
 #include <functional>
@@ -27,13 +26,10 @@ public:
     void healFull();
     void respawnAt(cocos2d::Vec2 position);
     void setInCar(bool inCar);
-
     std::function<void()> onDied;
     std::function<void(float)> onLanded;
-
 private:
     enum class Movement { Idle, Walk, Run, JumpStart, Airborne, Falling, Land, Climb };
-
     bool init() override;
     bool updateClimb(float dt, const InputController& input, int direction, const IceWall* nearbyWall);
     void stopClimbing();
@@ -43,7 +39,6 @@ private:
     Movement updateVerticalMovement(float dt, bool jumpRequested, bool hasSupport,
                                     cocos2d::Vec2& velocity, Movement groundMovement);
     void setMovementAnimation(Movement movement, bool refresh = false);
-
     cocos2d::Sprite* _sprite = nullptr;
     Movement _movement = Movement::Idle;
     bool _running = false;

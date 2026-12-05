@@ -1,14 +1,13 @@
-#include "Vehicle.h"
+#include "Car.h"
 #include "Assets.h"
 #include "Config.h"
 #include "SoundManager.h"
 #include <algorithm>
 #include <cmath>
 #include <set>
-
 USING_NS_CC;
 
-static Sprite* loadVehicleSprite(const char* path)
+static Sprite* loadCarSprite(const char* path)
 {
     auto files = FileUtils::getInstance();
     const bool notify = files->isPopupNotify();
@@ -21,11 +20,11 @@ static Sprite* loadVehicleSprite(const char* path)
     }
 
     static std::set<std::string> loggedPaths;
-    if (loggedPaths.insert(path).second) CCLOG("Vehicle sprite unavailable: %s", path);
+    if (loggedPaths.insert(path).second) CCLOG("Car sprite unavailable: %s", path);
     return nullptr;
 }
 
-bool Vehicle::init()
+bool Car::init()
 {
     if (!Node::init()) return false;
 
@@ -37,9 +36,9 @@ bool Vehicle::init()
     return true;
 }
 
-void Vehicle::addBody()
+void Car::addBody()
 {
-    if (auto body = loadVehicleSprite(Assets::CAR_BODY))
+    if (auto body = loadCarSprite(Assets::CAR_BODY))
     {
         body->setAnchorPoint(Vec2::ANCHOR_MIDDLE_BOTTOM);
         body->setScale(Config::CAR_SCALE);
@@ -54,10 +53,10 @@ void Vehicle::addBody()
     addChild(body);
 }
 
-Node* Vehicle::addWheel(float x)
+Node* Car::addWheel(float x)
 {
     const float radius = Config::CAR_WHEEL_RADIUS;
-    auto wheel = loadVehicleSprite(Assets::CAR_WHEEL);
+    auto wheel = loadCarSprite(Assets::CAR_WHEEL);
     if (wheel)
     {
         wheel->setScale(Config::WHEEL_SCALE);
@@ -74,10 +73,10 @@ Node* Vehicle::addWheel(float x)
     return wheelFallback;
 }
 
-void Vehicle::addHeadlight()
+void Car::addHeadlight()
 {
     const Vec2 origin(Config::CAR_HEADLIGHT_X, Config::CAR_HEADLIGHT_Y);
-    if (auto headlight = loadVehicleSprite(Assets::CAR_HEADLIGHT))
+    if (auto headlight = loadCarSprite(Assets::CAR_HEADLIGHT))
     {
         headlight->setBlendFunc(BlendFunc::ADDITIVE);
         headlight->setOpacity(Config::CAR_HEADLIGHT_OPACITY);
@@ -98,12 +97,12 @@ void Vehicle::addHeadlight()
     addChild(cone, -2);
 }
 
-void Vehicle::placeAt(Vec2 position, int lane)
+void Car::placeAt(Vec2 position, int lane)
 {
     stopAllActions();
     setColor(Color3B::WHITE);
     setRotation(0);
-    _state = VehicleState::Parked;
+    _state = CarState::Parked;
     _speed = 0.0f;
     _lane = lane;
     _targetLane = lane;
@@ -111,21 +110,21 @@ void Vehicle::placeAt(Vec2 position, int lane)
     for (auto wheel : _wheels) wheel->setRotation(0.0f);
 }
 
-void Vehicle::startDriving(float speed, VehicleState state)
+void Car::startDriving(float speed, CarState state)
 {
     _state = state;
     _speed = speed;
 }
 
-void Vehicle::stop()
+void Car::stop()
 {
-    _state = VehicleState::Stopped;
+    _state = CarState::Stopped;
     _speed = 0.0f;
 }
 
-void Vehicle::update(float dt)
+void Car::update(float dt)
 {
-    if (_state != VehicleState::Driving && _state != VehicleState::Cutscene) return;
+    if (_state != CarState::Driving && _state != CarState::Cutscene) return;
 
     const float distance = _speed * dt;
     setPositionX(getPositionX() + distance);
@@ -139,10 +138,10 @@ void Vehicle::update(float dt)
     if (_laneTime == Config::LANE_SWITCH_TIME) _lane = _targetLane;
 }
 
-bool Vehicle::switchLane(int dir, float laneY0, float laneY1)
+bool Car::switchLane(int dir, float laneY0, float laneY1)
 {
     const int lane = _lane + dir;
-    if (_state != VehicleState::Driving || _targetLane != _lane || lane < 0 || lane > 1) return false;
+    if (_state != CarState::Driving || _targetLane != _lane || lane < 0 || lane > 1) return false;
 
     _targetLane = lane;
     _laneStartY = getPositionY();
@@ -152,9 +151,9 @@ bool Vehicle::switchLane(int dir, float laneY0, float laneY1)
     return true;
 }
 
-void Vehicle::crash()
+void Car::crash()
 {
-    _state = VehicleState::Crashed;
+    _state = CarState::Crashed;
     _speed = 0.0f;
     setColor(Color3B::RED);
     const float time = Config::CAR_CRASH_SHAKE_TIME;
@@ -165,13 +164,13 @@ void Vehicle::crash()
     SoundManager::getInstance().playSfx(Assets::SFX_CAR_CRASH);
 }
 
-Rect Vehicle::getHitRect() const
+Rect Car::getHitRect() const
 {
     return Rect(getPositionX() - Config::CAR_BODY_W / 2, getPositionY(),
                 Config::CAR_BODY_W, Config::CAR_BODY_H);
 }
 
-int Vehicle::getLane() const
+int Car::getLane() const
 {
     return _lane;
 }

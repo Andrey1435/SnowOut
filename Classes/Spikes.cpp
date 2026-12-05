@@ -1,7 +1,6 @@
 #include "Spikes.h"
 #include "Assets.h"
 #include "Config.h"
-
 USING_NS_CC;
 
 Spikes* Spikes::create(Vec2 leftBottom, float width)
@@ -40,7 +39,7 @@ Rect Spikes::getWorldRect() const
 
 void Spikes::addSprites()
 {
-    for (float x = 0; x < _width; x += Config::SPIKES_TILE_W)
+    for (float x = 0.0f; x < _width; x += Config::SPIKES_TILE_W)
     {
         auto sprite = Sprite::create(Assets::SPIKES);
         sprite->setScale(Config::SPIKES_SCALE);

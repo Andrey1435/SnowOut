@@ -1,6 +1,5 @@
 #ifndef ZONES_H
 #define ZONES_H
-
 #include "LevelContext.h"
 
 void buildZone1(LevelContext& ctx);

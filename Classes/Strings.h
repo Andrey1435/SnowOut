@@ -4,27 +4,21 @@
 namespace Str
 {
     constexpr const char* GAME_TITLE = "SnowOut";
-
     constexpr const char* NEW_GAME = "Нова гра";
     constexpr const char* CONTINUE = "Продовжити";
     constexpr const char* EXIT = "Вихід";
-
     constexpr const char* PAUSE = "Пауза";
     constexpr const char* VICTORY = "ВИ ВИЖИЛИ!";
     constexpr const char* TO_MAIN_MENU = "У головне меню";
-
     constexpr const char* HINT_ENTER_CAR = "E — сісти в машину";
     constexpr const char* HINT_NEED_FUEL = "Потрібне пальне";
     constexpr const char* HINT_DRIVING = "W/S — змінити смугу";
-
     constexpr const char* FOUND_AXE = "Знайдено: льодоруб";
     constexpr const char* FOUND_CRAMPONS = "Знайдено: кішки";
     constexpr const char* FOUND_FUEL = "Знайдено: каністра пального";
     constexpr const char* CAR_REFUELED = "Машину заправлено";
     constexpr const char* CAR_OUT_OF_FUEL = "Пальне закінчилося";
-
     constexpr const char* PROGRESS_SAVED = "Прогрес збережено";
-    constexpr const char* HINT_PAUSE = u8"A - вліво, D - вправо, W - вгору\nShift - біг\nE - взаємодіяти\nEsc - пауза";
     constexpr const char* PAUSE_SYMBOL = "II";
     constexpr const char* RESUME_SYMBOL = u8"▶";
     constexpr const char* RESTART_SYMBOL = u8"↻";
@@ -37,6 +31,13 @@ namespace Str
     constexpr const char* CONFIRM_SYMBOL = u8"✓";
     constexpr const char* CANCEL_SYMBOL = u8"×";
     constexpr const char* SAVE_FAILED = u8"Не вдалося зберегти прогрес";
+    constexpr const char* HELP_CONTROLS =
+        u8"A/D — рух, Shift — біг\n"
+        u8"W — стрибок, W/S — лазіння з кішками\n"
+        u8"E — взаємодія\n"
+        u8"У машині W/S — змінити смугу\n"
+        u8"Esc — пауза\n\n"
+        u8"H або Esc — закрити інструкцію";
 }
 
 #endif

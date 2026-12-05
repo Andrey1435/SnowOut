@@ -1,7 +1,6 @@
 #include "Wall.h"
 #include <algorithm>
 #include "Config.h"
-
 USING_NS_CC;
 
 Wall* Wall::create(Vec2 leftBottom, Size size, const char* texture, float spriteOffsetX)

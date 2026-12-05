@@ -1,6 +1,5 @@
 #ifndef PLAYER_ANIMATIONS_H
 #define PLAYER_ANIMATIONS_H
-
 #include <string>
 
 namespace cocos2d
