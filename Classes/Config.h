@@ -176,7 +176,7 @@ namespace Config
     constexpr int CAR_HEADLIGHT_OPACITY = 180;
     constexpr float ROAD_WORLD_X = 18000.0f, ROAD_WORLD_Y = 3600.0f;
     constexpr float ROAD_ZONE_H = 2160.0f;
-    constexpr int ROAD_TILE_COUNT = 23;
+    constexpr int ROAD_TILE_COUNT = 38;
     constexpr float ROAD_FIRST_OBSTACLE_X = 1200.0f, ROAD_OBSTACLE_GAP = 720.0f;
     constexpr float ROAD_TREE_HIT_W = 100.0f, ROAD_TREE_H = 240.0f;
     constexpr float ROAD_CAMPFIRE_X = 80.0f;
