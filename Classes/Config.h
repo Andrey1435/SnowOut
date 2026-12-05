@@ -100,7 +100,7 @@ namespace Config
 
     constexpr float CAR_SPEED = 700;
     constexpr float CAR_FUEL_MAX = 100.0f;
-    constexpr float CAR_FUEL_USE_PER_SECOND = 20.0f;
+    constexpr float CAR_FUEL_USE_PER_SECOND = 12.0f;
     constexpr float CAR_FUEL_PER_CAN = 50.0f;
     constexpr float LANE_SWITCH_TIME = 0.25;
     constexpr float LANE_GAP = 120;
@@ -176,7 +176,7 @@ namespace Config
     constexpr int CAR_HEADLIGHT_OPACITY = 180;
     constexpr float ROAD_WORLD_X = 18000.0f, ROAD_WORLD_Y = 3600.0f;
     constexpr float ROAD_ZONE_H = 2160.0f;
-    constexpr int ROAD_TILE_COUNT = 38;
+    constexpr int ROAD_TILE_COUNT = 44;
     constexpr float ROAD_FIRST_OBSTACLE_X = 1200.0f, ROAD_OBSTACLE_GAP = 720.0f;
     constexpr float ROAD_TREE_HIT_W = 100.0f, ROAD_TREE_H = 240.0f;
     constexpr float ROAD_CAMPFIRE_X = 80.0f;
