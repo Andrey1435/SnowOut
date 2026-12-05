@@ -51,6 +51,8 @@ bool Pickup::init(PickupType type, Vec2 position)
 
 void Pickup::reset()
 {
+    if (_collected && _type != PickupType::Fuel) return;
+
     _collected = false;
     setVisible(true);
     _visual->stopAllActions();
