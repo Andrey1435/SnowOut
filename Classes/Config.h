@@ -100,7 +100,7 @@ namespace Config
 
     constexpr float CAR_SPEED = 700;
     constexpr float CAR_FUEL_MAX = 100.0f;
-    constexpr float CAR_FUEL_USE_PER_SECOND = 20.0f;
+    constexpr float CAR_FUEL_USE_PER_SECOND = 12.0f;
     constexpr float CAR_FUEL_PER_CAN = 50.0f;
     constexpr float LANE_SWITCH_TIME = 0.25;
     constexpr float LANE_GAP = 120;
@@ -176,7 +176,7 @@ namespace Config
     constexpr int CAR_HEADLIGHT_OPACITY = 180;
     constexpr float ROAD_WORLD_X = 18000.0f, ROAD_WORLD_Y = 3600.0f;
     constexpr float ROAD_ZONE_H = 2160.0f;
-    constexpr int ROAD_TILE_COUNT = 23;
+    constexpr int ROAD_TILE_COUNT = 44;
     constexpr float ROAD_FIRST_OBSTACLE_X = 1200.0f, ROAD_OBSTACLE_GAP = 720.0f;
     constexpr float ROAD_TREE_HIT_W = 100.0f, ROAD_TREE_H = 240.0f;
     constexpr float ROAD_CAMPFIRE_X = 80.0f;
@@ -195,6 +195,7 @@ namespace Config
     constexpr float VICTORY_BUTTON_W = 480.0f, VICTORY_BUTTON_H = 96.0f;
     constexpr float ROAD_LANE_WIDTH = 180.0f;
     constexpr float ROAD_FRONT_MARGIN = 28.0f;
+    constexpr float ROAD_FUEL_CAN_SCALE = 1.25f;
     constexpr float ROAD_MARK_WIDTH = 4.0f, ROAD_DASH_LENGTH = 64.0f, ROAD_DASH_GAP = 48.0f;
     constexpr float ROAD_OBSTACLE_VISUAL_H = ROAD_LANE_WIDTH - ROAD_FRONT_MARGIN - ROAD_MARK_WIDTH * 2;
 }

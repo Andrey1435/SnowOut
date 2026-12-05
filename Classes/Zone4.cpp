@@ -21,10 +21,21 @@ void buildZone4(LevelContext& ctx)
     ctx.road->addObstacle(ObstacleType::Tree, 1, first + 3 * gap);
     ctx.road->addObstacle(ObstacleType::Tree, 0, first + 4 * gap);
     ctx.road->addObstacle(ObstacleType::IceWall, 1, first + 5 * gap);
+    ctx.road->addObstacle(ObstacleType::Tree, 0, first + 6 * gap);
+    ctx.road->addObstacle(ObstacleType::IceWall, 1, first + 7 * gap);
+    ctx.road->addObstacle(ObstacleType::Tree, 0, first + 8 * gap);
+    ctx.road->addObstacle(ObstacleType::Tree, 1, first + 9 * gap);
+    ctx.road->addObstacle(ObstacleType::IceWall, 0, first + 10 * gap);
+    ctx.road->addObstacle(ObstacleType::Tree, 1, first + 11 * gap);
+    ctx.road->addObstacle(ObstacleType::Tree, 0, first + 12 * gap);
 
-    ctx.road->addFuelCan(1, left.x + 1500);
-    ctx.road->addFuelCan(0, left.x + 3000);
-    ctx.road->addFuelCan(0, left.x + 4560);
+    const float fuelCanOffset = 170.0f;
+    ctx.road->addFuelCan(0, first + fuelCanOffset);
+    ctx.road->addFuelCan(0, first + 2 * gap + fuelCanOffset);
+    ctx.road->addFuelCan(0, first + 4 * gap + fuelCanOffset);
+    ctx.road->addFuelCan(1, first + 7 * gap + fuelCanOffset);
+    ctx.road->addFuelCan(1, first + 9 * gap + fuelCanOffset);
+    ctx.road->addFuelCan(1, first + 11 * gap + fuelCanOffset);
 
     ctx.station = WeatherStation::create(Vec2(ctx.road->getEndX() - Config::STATION_STOP_OFFSET_X,
                                               ctx.road->getFarEdgeY()));

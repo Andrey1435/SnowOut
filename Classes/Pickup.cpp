@@ -51,6 +51,8 @@ bool Pickup::init(PickupType type, Vec2 position)
 
 void Pickup::reset()
 {
+    if (_collected && _type != PickupType::Fuel) return;
+
     _collected = false;
     setVisible(true);
     _visual->stopAllActions();
@@ -64,9 +66,9 @@ void Pickup::reset()
 
 Rect Pickup::getWorldRect() const
 {
-    const float half = Config::ITEM_TRIGGER_SIZE / 2;
-    return Rect(getPositionX() - half, getPositionY() - half,
-                Config::ITEM_TRIGGER_SIZE, Config::ITEM_TRIGGER_SIZE);
+    const float width = Config::ITEM_TRIGGER_SIZE * getScaleX();
+    const float height = Config::ITEM_TRIGGER_SIZE * getScaleY();
+    return Rect(getPositionX() - width / 2, getPositionY() - height / 2, width, height);
 }
 
 void Pickup::collect(bool animate)
