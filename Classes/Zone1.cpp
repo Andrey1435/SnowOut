@@ -31,7 +31,9 @@ void buildZone1(LevelContext& ctx)
     ctx.addWall(Vec2(4372, floorTop), Size(108, 216), Assets::TUNNEL_WALL_LEFT, 0);
 
     ctx.addPlatform(Vec2(4544, 404), 2, PlatformType::Rock);
-    ctx.addPlatform(Vec2(5120, 584), 3, PlatformType::Rock);
+    const auto exitPlatform = ctx.addPlatform(Vec2(5120, 584), 3, PlatformType::Rock);
+    const auto exitBounds = exitPlatform->getWorldRect();
+    ctx.addBreakableWall(Vec2(exitBounds.getMidX(), exitBounds.getMaxY()));
 
     ctx.addSpikes(Vec2(680, floorTop), 128);
     ctx.addSpikes(Vec2(2200, floorTop), 128);

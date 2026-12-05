@@ -101,6 +101,7 @@ void buildZone2(LevelContext& ctx)
     ctx.addClimbWall(Vec2(thirdWallX, secondLedgeY), 2, 1);
     ctx.addTunnel(Rect(thirdWallX - wallInset, mountainBaseY, 6 * tileWidth + 2 * wallInset, thirdLedgeY - mountainBaseY));
     ctx.addPlatform(Vec2(thirdLedgeX, thirdLedgeY - tileHeight), 6, PlatformType::Rock);
+    ctx.addBreakableWall(Vec2(thirdLedgeX + 3 * tileWidth, thirdLedgeY));
     ctx.addDecor(Assets::SNOW_PILE, Vec2(thirdLedgeX + 160, thirdLedgeY - pileOffset), Config::SNOW_PILE_SCALE);
     ctx.addDecor(Assets::TREE, Vec2(thirdLedgeX + 310, thirdLedgeY - treeOffset), Config::TREE_SCALE);
 

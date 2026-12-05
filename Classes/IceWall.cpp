@@ -107,3 +107,15 @@ void IceWall::breakWall()
         RotateTo::create(shakeTime, shakeAngle),
         FadeOut::create(Config::ICE_WALL_FADE_TIME), Hide::create(), nullptr));
 }
+
+void IceWall::reset()
+{
+    if (!_broken) return;
+
+    _broken = false;
+    _visual->stopAllActions();
+    _visual->setRotation(0);
+    _visual->setOpacity(255);
+    _visual->setVisible(true);
+    getPhysicsBody()->setEnabled(true);
+}

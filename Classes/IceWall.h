@@ -14,6 +14,7 @@ public:
     int getExitDir() const { return _exitDir; }
     bool isBroken() const { return _broken; }
     void breakWall();
+    void reset() override;
 
 private:
     static IceWall* createWall(Vec2 bottomCenter, int segments, int exitDir);
